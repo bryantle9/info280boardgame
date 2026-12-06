@@ -1,0 +1,120 @@
+/* BOARD. A 9 x 9 grid. 32 tiles run around the edge, clockwise from Start.
+   The middle is a checkered kitchen floor (the chess part) with the decks and market. */
+
+.board { container-type: inline-size; width: 100%; color: var(--ink); font-family: var(--body); }
+.board * { box-sizing: border-box; }
+.board__grid {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 0.45cqw;
+  padding: 1.4cqw;
+  background: #7A4A2B;
+  border-radius: 3cqw;
+  border: 0.6cqw solid var(--ink);
+}
+
+/* tiles */
+.tile {
+  position: relative;
+  container-type: size;
+  border-radius: 1.4cqw;
+  border: 0.35cqw solid var(--ink);
+  background: var(--tile-bg, #fff);
+  color: var(--tile-ink, var(--ink));
+  overflow: hidden;
+  text-align: center;
+}
+.tile__body {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  padding: 7cqh 5cqw 8cqh;
+}
+.tile svg { display: block; }
+.tile__name {
+  font-family: var(--display); font-weight: 700; text-transform: uppercase;
+  font-size: 12.5cqw; line-height: 1; letter-spacing: 0.01em; white-space: nowrap;
+}
+.tile__icon { width: 52cqw; height: 46cqh; display: grid; place-items: center; }
+.tile__icon svg { width: 100%; height: 100%; }
+.tile__text { font-size: 10.5cqw; font-weight: 800; line-height: 1.05; }
+.tile__num { display: flex; align-items: center; gap: 6cqw; }
+.tile__num b { font-family: var(--display); font-weight: 700; font-size: 22cqw; line-height: 1; }
+.pips {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; width: 26cqw; aspect-ratio: 1; padding: 3cqw;
+  background: #fff; border: 2cqw solid var(--ink); border-radius: 5cqw;
+}
+.pips i { display: block; border-radius: 50%; }
+.pips i.on { background: var(--ink); }
+
+.tile--start      { --tile-bg: #FFD84A; }
+.tile--ingredient { --tile-bg: #FBD3AA; }
+.tile--quick      { --tile-bg: #3B2340; --tile-ink: #FFF1D6; }
+.tile--quick .tile__name { color: #FFD84A; }
+.tile--market     { --tile-bg: #FFF1D6; background-image: repeating-linear-gradient(90deg, #E2523B 0 12.5%, #fff 12.5% 25%); background-size: 100% 18%; background-repeat: no-repeat; }
+.tile--market .tile__name { background: #FFF1D6; border-radius: 4cqw; padding: 1cqh 4cqw; margin-top: 8cqh; border: 1.5cqw solid var(--ink); font-size: 11cqw; }
+.tile--market .tile__icon { height: 38cqh; }
+.tile--kitchen    { --tile-bg: #D5DBE6; }
+.tile--customer   { --tile-bg: #EAD3B5; }
+.tile--corner .tile__name { font-size: 15cqw; }
+.tile--start .tile__name { font-size: 20cqw; }
+
+.tile__arrow { position: absolute; width: 0; height: 0; opacity: 0.35; border: 4cqw solid transparent; }
+.tile__arrow--up    { top: 2cqh; right: 4cqw; border-bottom: 6cqw solid currentColor; border-top: 0; }
+.tile__arrow--right { right: 2cqw; bottom: 4cqh; border-left: 6cqw solid currentColor; border-right: 0; }
+.tile__arrow--down  { bottom: 2cqh; left: 4cqw; border-top: 6cqw solid currentColor; border-bottom: 0; }
+.tile__arrow--left  { left: 2cqw; top: 4cqh; border-right: 6cqw solid currentColor; border-left: 0; }
+.tile--corner .tile__arrow { display: none; }
+
+.tile__tokens { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0; pointer-events: none; }
+
+/* center: checkered kitchen floor */
+.board__center {
+  grid-row: 2 / 9;
+  grid-column: 2 / 9;
+  margin: 0.8cqw;
+  border-radius: 2cqw;
+  border: 0.45cqw solid var(--ink);
+  background-color: #F6EAD3;
+  background-image: repeating-conic-gradient(#EFDDBC 0 25%, #F8EEDB 0 50%);
+  background-size: 8.2cqw 8.2cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  padding: 1.6cqw 2cqw;
+  position: relative;
+}
+.center__title { text-align: center; }
+.logo {
+  font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 6.4cqw; line-height: 0.95;
+  color: #FFD84A; -webkit-text-stroke: 0.6cqw var(--ink); paint-order: stroke fill; text-shadow: 0 0.6cqw 0 var(--ink);
+  letter-spacing: 0.02em;
+}
+.logo__sub { font-family: var(--display); font-weight: 600; font-size: 1.7cqw; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 0.5cqw; }
+.center__row { display: flex; gap: 1.6cqw; align-items: flex-start; justify-content: center; width: 100%; }
+
+.slot { width: 10.2cqw; display: flex; flex-direction: column; align-items: center; gap: 0.5cqw; }
+.slot__card {
+  width: 100%; aspect-ratio: 5 / 7; border-radius: 0.9cqw; border: 0.3cqw dashed rgba(74, 44, 29, 0.55);
+  background: rgba(255, 255, 255, 0.55); position: relative; display: flex;
+}
+.slot__card > .card { width: 100%; }
+.slot__label {
+  font-family: var(--display); font-weight: 600; font-size: 1.25cqw; text-transform: uppercase; letter-spacing: 0.04em;
+  background: rgba(255, 255, 255, 0.85); border-radius: 99px; padding: 0.2cqw 1cqw; white-space: nowrap;
+}
+.center__market {
+  position: relative; background: #FFF7E8; border: 0.4cqw solid var(--ink); border-radius: 1.6cqw;
+  width: auto; padding: 3.2cqw 2cqw 1.2cqw;
+}
+.market__awning {
+  position: absolute; left: -0.4cqw; right: -0.4cqw; top: -0.4cqw; height: 2.4cqw; border: 0.4cqw solid var(--ink);
+  border-radius: 1.6cqw 1.6cqw 0 0;
+  background: repeating-linear-gradient(90deg, #E2523B 0 2.4cqw, #fff 2.4cqw 4.8cqw);
+}
+.slot--active-customer { width: 13cqw; }
+.slot--active-customer .slot__card { border-color: #7A4A2B; border-style: solid; background: rgba(255, 255, 255, 0.8); }

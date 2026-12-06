@@ -1,0 +1,176 @@
+/* CARDS. Everything scales with the card width (cqw), so one design works
+   on the digital board, in poker size, and on 3x5 index cards. */
+
+.card {
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: var(--card-ratio, 5 / 7);
+  position: relative;
+  color: var(--ink);
+  font-family: var(--body);
+  user-select: none;
+}
+.card__face {
+  height: 100%;
+  padding: 3cqw;
+  border-radius: 6.5cqw;
+  background: var(--accent);
+  border: 0.9cqw solid var(--ink);
+}
+.card * { box-sizing: border-box; }
+.card svg { display: block; }
+.card__inner {
+  height: 100%;
+  background: var(--cream);
+  border-radius: 4.2cqw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 3.6cqw 4cqw 2.6cqw;
+  gap: 2.2cqw;
+  position: relative;
+}
+
+/* head */
+.card__head { display: flex; align-items: center; gap: 2.6cqw; min-height: 14cqw; }
+.card__badge { width: 14cqw; height: 14cqw; flex: none; }
+.card__badge svg { width: 100%; height: 100%; }
+.badge-dot { width: 100%; height: 100%; border-radius: 50%; background: var(--accent); border: 0.7cqw solid var(--ink); display: grid; place-items: center; padding: 1.6cqw; }
+.badge-dot svg { width: 100%; height: 100%; }
+.badge-dot--dark { background: #F59B2B; }
+.badge-dot--navy { background: #2F3E6B; }
+.badge-dot--brown { background: #F3E3C7; }
+.card__titles { min-width: 0; flex: 1; }
+.card__name {
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.card__name--lg { font-size: 10.5cqw; }
+.card__name--md { font-size: 8.6cqw; }
+.card__name--sm { font-size: 7.2cqw; }
+.card__name--xs { font-size: 6.2cqw; }
+.card__type { font-size: 4cqw; font-weight: 800; opacity: 0.72; margin-top: 0.8cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* art */
+.card__art {
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 4cqw;
+  background: color-mix(in srgb, var(--accent) 14%, #FFFDF7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+.card__art > svg { width: 100%; height: 100%; padding: 2cqw; }
+.portrait { width: 100%; height: 100%; display: flex; }
+.portrait svg { width: 100%; height: 100%; }
+
+/* chips */
+.card__chips { display: flex; flex-wrap: wrap; gap: 1.6cqw; justify-content: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 1.4cqw;
+  background: var(--c, #ddd);
+  border: 0.6cqw solid var(--ink);
+  border-radius: 99px;
+  padding: 0.8cqw 3cqw 0.8cqw 0.8cqw;
+  font-family: var(--display); font-weight: 700; font-size: 5.6cqw; color: #fff;
+  text-shadow: 0 0.3cqw 0 rgba(74, 44, 29, 0.55);
+  text-transform: uppercase;
+}
+.chip svg { width: 7.4cqw; height: 7.4cqw; }
+.chip--wild { background: #fff; color: var(--ink); text-shadow: none; }
+
+.card__text { font-size: 4.5cqw; line-height: 1.22; font-weight: 700; text-align: center; }
+.card__text .supp { font-weight: 900; }
+.card__text.t-sm { font-size: 4.1cqw; }
+.card__text.t-xs { font-size: 3.75cqw; line-height: 1.18; }
+.card__text--box { background: #fff; border: 0.6cqw solid var(--ink); border-radius: 3cqw; padding: 2.4cqw 3cqw; text-align: left; }
+.card__text .label {
+  display: inline-block; font-family: var(--display); font-weight: 700; font-size: 3.8cqw; text-transform: uppercase;
+  background: var(--accent); color: #fff; border-radius: 99px; padding: 0.3cqw 2.4cqw; margin-right: 1.6cqw; vertical-align: 0.3cqw;
+}
+.card__foot { display: flex; justify-content: space-between; font-size: 3.2cqw; font-weight: 800; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* modifier */
+.modbig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw; width: 100%; height: 100%; }
+.modbig__icon { width: 26cqw; height: 26cqw; }
+.modbig__icon svg { width: 100%; height: 100%; }
+.modbig__num {
+  font-family: var(--display); font-weight: 700; font-size: 30cqw; line-height: 0.9; color: var(--c);
+  -webkit-text-stroke: 1.1cqw var(--ink); paint-order: stroke fill;
+  text-shadow: 0 1.4cqw 0 var(--ink);
+}
+.modbig.down .modbig__num { color: #fff; }
+.card--modifier .card__art { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 12%, #FFFDF7) 0 4cqw, color-mix(in srgb, var(--accent) 20%, #FFFDF7) 4cqw 8cqw); }
+
+/* quick-time: dark event card */
+.card--quick .card__inner { background: #3B2340; color: #FFF1D6; }
+.card--quick .card__name { color: #FFD84A; }
+.card--quick .card__type, .card--quick .card__foot { color: #FFF1D6; }
+.card--quick .card__art { background: radial-gradient(circle at 50% 45%, #6B3F71 0, #4A2C50 60%, #3B2340 100%); }
+.card--quick .card__text { color: #FFF1D6; font-weight: 700; }
+.keep {
+  align-self: center; font-family: var(--display); font-weight: 700; font-size: 4cqw; text-transform: uppercase;
+  background: #FFD84A; color: var(--ink); border: 0.6cqw solid var(--ink); border-radius: 99px; padding: 0.6cqw 3cqw;
+}
+
+/* chef lead */
+.card--chef .card__inner { background: #F4F1FA; }
+.card--chef .card__art { background: none; border: 0.7cqw solid var(--ink); }
+
+/* customer */
+.card--customer .card__inner { gap: 1.8cqw; }
+.card--customer .card__art { flex: 1 1 30%; border: 0.7cqw solid var(--ink); background: none; }
+.diff {
+  width: 12cqw; height: 12cqw; flex: none; border-radius: 50%; background: var(--c); border: 0.7cqw solid var(--ink);
+  display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 6.8cqw;
+  text-shadow: 0 0.3cqw 0 rgba(74, 44, 29, 0.6);
+}
+.quote { font-size: 4.4cqw; font-style: italic; font-weight: 800; text-align: center; line-height: 1.1; }
+.reqs { display: flex; flex-direction: column; gap: 1cqw; }
+.req { display: flex; align-items: center; gap: 2cqw; font-size: 4.4cqw; font-weight: 700; line-height: 1.1; background: #fff; border-radius: 2.4cqw; padding: 0.8cqw 2cqw 0.8cqw 1cqw; border: 0.4cqw solid rgba(74, 44, 29, 0.25); }
+.req b { font-weight: 900; }
+.req__icon { width: 7cqw; height: 7cqw; flex: none; }
+.req__icon svg { width: 100%; height: 100%; }
+.req--neg { background: #FDECEA; }
+.plate { display: block; width: 100%; height: 100%; border-radius: 50%; background: #F3E3C7; border: 0.45cqw solid var(--ink); padding: 0.6cqw; }
+.reward {
+  display: flex; align-items: center; justify-content: center; gap: 2cqw;
+  background: #7CC27A; border: 0.7cqw solid var(--ink); border-radius: 3cqw; padding: 1cqw 2cqw;
+  font-family: var(--display); color: #fff; text-shadow: 0 0.3cqw 0 rgba(47, 110, 46, 0.9);
+}
+.reward svg { width: 9cqw; height: 9cqw; }
+.reward b { font-size: 8cqw; line-height: 1; font-weight: 700; }
+.reward span { font-size: 4.6cqw; font-weight: 600; text-transform: uppercase; }
+.bonus { font-size: 3.6cqw; font-weight: 800; text-align: center; line-height: 1.15; }
+
+/* backs */
+.card--back .card__inner { background: var(--accent); padding: 0; align-items: center; justify-content: center; }
+.back__pattern {
+  position: absolute; inset: -4cqw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4cqw; padding: 4cqw;
+  transform: rotate(-12deg) scale(1.15); opacity: 0.16;
+}
+.back__pattern i { display: block; aspect-ratio: 1; }
+.back__pattern svg { width: 100%; height: 100%; }
+.back__pattern svg * { fill: #fff !important; stroke: #fff !important; }
+.back__emblem {
+  position: relative; width: 74cqw; aspect-ratio: 1; border-radius: 50%; background: var(--cream); border: 1cqw solid var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1cqw;
+  box-shadow: 0 1.6cqw 0 var(--ink);
+}
+.back__icon { width: 26cqw; height: 26cqw; }
+.back__icon svg { width: 100%; height: 100%; }
+.back__title { font-family: var(--display); font-weight: 700; font-size: 9cqw; text-transform: uppercase; line-height: 0.95; padding: 0 6cqw; }
+.back__deck {
+  font-family: var(--display); font-weight: 600; font-size: 5cqw; text-transform: uppercase; color: #fff;
+  background: var(--accent); border-radius: 99px; padding: 0.6cqw 4cqw; border: 0.6cqw solid var(--ink);
+}
+
+/* index card shape (3 x 5) gives the art more room */
+.cards--index .card { --card-ratio: 3 / 5; }

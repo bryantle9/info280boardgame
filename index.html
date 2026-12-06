@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCG Name · Digital Board</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__title"><span class="topbar__logo" id="gameTitle">TCG Name</span><span class="topbar__sub">Digital board</span></div>
+    <div class="topbar__actions">
+      <button class="btn btn--ghost" id="btnUndo" title="Undo the last action">Undo</button>
+      <button class="btn btn--ghost" id="btnRules">How to play</button>
+      <a class="btn btn--ghost" href="print.html" target="_blank" rel="noopener">Print cards</a>
+      <button class="btn btn--ghost" id="btnNew">New game</button>
+    </div>
+  </header>
+
+  <main class="table" id="table">
+    <section class="board-wrap" id="boardWrap"></section>
+    <aside class="side">
+      <div class="panel turn" id="turnPanel"></div>
+      <div class="panel hand" id="handPanel"></div>
+      <div class="panel players" id="playersPanel"></div>
+      <div class="panel log" id="logPanel"></div>
+    </aside>
+  </main>
+
+  <div class="preview" id="preview" aria-hidden="true"></div>
+  <div class="setup" id="setup" hidden></div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

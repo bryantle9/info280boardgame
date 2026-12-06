@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCG Name · Print sheets</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/board.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <header class="ptool">
+    <div class="ptool__title"><span class="ptool__logo" id="ptitle">TCG Name</span><span>Print sheets</span></div>
+    <div class="ptool__opts">
+      <label>Card size
+        <select id="optSize">
+          <option value="poker">Poker 2.5 x 3.5 in (9 per page)</option>
+          <option value="index">Index card 3 x 5 in (4 per page)</option>
+        </select>
+      </label>
+      <label>Copies
+        <select id="optCopies">
+          <option value="all">Every copy (full decks)</option>
+          <option value="one">One of each design</option>
+        </select>
+      </label>
+      <label>Backs
+        <select id="optBacks">
+          <option value="none">No backs</option>
+          <option value="duplex">Back pages for 2 sided printing</option>
+        </select>
+      </label>
+      <label>Board
+        <select id="optBoard">
+          <option value="letter">1 letter page</option>
+          <option value="poster">4 letter pages (15 in board)</option>
+          <option value="tabloid">1 tabloid page (11 x 17)</option>
+          <option value="none">Skip the board</option>
+        </select>
+      </label>
+      <div class="ptool__decks" id="optDecks"></div>
+    </div>
+    <div class="ptool__actions">
+      <span id="pcount"></span>
+      <a class="pbtn pbtn--ghost" href="index.html">Digital board</a>
+      <button class="pbtn" id="btnPrint">Print</button>
+    </div>
+  </header>
+  <p class="ptool__tip">Print at 100% scale (not "fit to page") with background graphics on. For 2 sided backs, flip on the long edge.</p>
+  <main id="pages"></main>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/print.js"></script>
+</body>
+</html>

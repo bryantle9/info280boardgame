@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TCG Name · Card gallery</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <style>
+    body { margin: 0; background: #E9DFCC; font-family: var(--body); color: var(--ink); }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; background: #7A4A2B; border-bottom: 3px solid var(--ink); }
+    .logo { font-family: var(--display); font-weight: 700; font-size: 26px; text-transform: uppercase; color: #FFD84A; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; }
+    nav a { font-family: var(--display); font-weight: 700; color: var(--ink); background: #FFF7E8; border: 2.5px solid var(--ink); border-radius: 12px; padding: 6px 12px; text-decoration: none; margin-left: 6px; }
+    h2 { font-family: var(--display); font-size: 22px; margin: 26px 24px 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    h2 small { font-family: var(--body); font-size: 14px; opacity: 0.7; text-transform: none; letter-spacing: 0; margin-left: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 18px; padding: 0 24px; }
+    .item { width: 250px; }
+    .item .meta { text-align: center; font-weight: 800; font-size: 13px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header><span class="logo" id="gtitle">TCG Name</span><nav><a href="index.html">Digital board</a><a href="print.html">Print sheets</a></nav></header>
+  <main id="g"></main>
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script>
+    (function () {
+      const G = window.GAME, R = window.RENDER;
+      document.getElementById("gtitle").textContent = G.title;
+      const groups = [["ingredient", "Ingredients"], ["modifier", "Modifiers"], ["quick", "Quick-Time"], ["customer", "Customers"], ["chef", "Chef leads"]];
+      const cat = R.catalog();
+      let html = "";
+      groups.forEach(([kind, label]) => {
+        const items = cat.filter((c) => c.kind === kind);
+        const total = items.reduce((a, c) => a + c.count, 0);
+        html += `<h2>${label}<small>${items.length} designs · ${total} cards</small></h2><div class="row">` +
+          items.map((c) => `<div class="item" data-export="${kind}_${c.id}">${R.card(c)}<div class="meta">x${c.count}</div></div>`).join("") +
+          `<div class="item" data-export="back_${kind}">${R.backCard(kind)}<div class="meta">Back</div></div></div>`;
+      });
+      document.getElementById("g").innerHTML = html;
+    })();
+  </script>
+</body>
+</html>
