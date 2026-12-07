@@ -9,7 +9,7 @@
 */
 
 window.GAME = {
-  title: "TCG Name",
+  title: "Culinary Chaos",
   subtitle: "A cooking strategy board game",
   winBucks: 10,
   startingIngredients: 0,          // rulebook gives no starting hand. Line Cook adds 1.

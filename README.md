@@ -1,10 +1,10 @@
-# TCG Name
+# Culinary Chaos
 
 INFO 280 group prototype by Joshua Ton, Shin Jingjang, Quang Nguyen, and Bryant Le.
 
 A cooking strategy board game. Move 2 chefs around the restaurant, grab ingredients, and cook dishes for customers. First chef to 10 victory bucks wins.
 
-Everything here follows the rulebook and card list. The title still says "TCG Name" until the team picks one.
+Everything here follows the rulebook and card list.
 
 ## What's in here
 
