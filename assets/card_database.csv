@@ -10,20 +10,20 @@ Mushrooms,Ingredient,+2 umami,TRUE,6
 Meteorite Chunk,Ingredient,"If this is used in a dish, +1 victory buck.",TRUE,2
 Glitch,Ingredient,"Upon drawing this, discard and draw 2 new ingredients.",TRUE,3
 Cracker,Ingredient,+2 any characteristic of your choice. Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,4
-+1 Sweet,Modifier,Supplemental ingredient. Gives +1 sweet when used to create a dish.,TRUE,5
--1 Sweet,Modifier,Supplemental ingredient. Gives -1 sweet when used to create a dish.,TRUE,5
-+1 Salty,Modifier,Supplemental ingredient. Gives +1 salty when used to create a dish.,TRUE,5
--1 Salty,Modifier,Supplemental ingredient. Gives -1 salty when used to create a dish.,TRUE,5
-+1 Sour,Modifier,Supplemental ingredient. Gives +1 sour when used to create a dish.,TRUE,5
--1 Sour,Modifier,Supplemental ingredient. Gives -1 sour when used to create a dish.,TRUE,5
-+1 Bitter,Modifier,Supplemental ingredient. Gives +1 bitter when used to create a dish.,TRUE,5
--1 Bitter,Modifier,Supplemental ingredient. Gives -1 bitter when used to create a dish.,TRUE,5
-+1 Umami,Modifier,Supplemental ingredient. Gives +1 umami when used to create a dish.,TRUE,5
--1 Umami,Modifier,Supplemental ingredient. Gives -1 umami when used to create a dish.,TRUE,5
-+1 Spice,Modifier,Supplemental ingredient. Gives +1 spice when used to create a dish.,TRUE,5
--1 Spice,Modifier,Supplemental ingredient. Gives -1 spice when used to create a dish.,TRUE,5
-+1 Tart,Modifier,Supplemental ingredient. Gives +1 tart when used to create a dish.,TRUE,5
--1 Tart,Modifier,Supplemental ingredient. Gives -1 tart when used to create a dish.,TRUE,5
++1 Sweet,Modifier,Adds +1 sweet to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Sweet,Modifier,Adds -1 sweet to a dish. Modifiers are not ingredients.,TRUE,5
++1 Salty,Modifier,Adds +1 salty to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Salty,Modifier,Adds -1 salty to a dish. Modifiers are not ingredients.,TRUE,5
++1 Sour,Modifier,Adds +1 sour to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Sour,Modifier,Adds -1 sour to a dish. Modifiers are not ingredients.,TRUE,5
++1 Bitter,Modifier,Adds +1 bitter to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Bitter,Modifier,Adds -1 bitter to a dish. Modifiers are not ingredients.,TRUE,5
++1 Umami,Modifier,Adds +1 umami to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Umami,Modifier,Adds -1 umami to a dish. Modifiers are not ingredients.,TRUE,5
++1 Spice,Modifier,Adds +1 spice to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Spice,Modifier,Adds -1 spice to a dish. Modifiers are not ingredients.,TRUE,5
++1 Tart,Modifier,Adds +1 tart to a dish. Modifiers are not ingredients.,TRUE,5
+-1 Tart,Modifier,Adds -1 tart to a dish. Modifiers are not ingredients.,TRUE,5
 Rock Paper Scissors,Quick-Time,Pick another player. The first player to 2 games of RPS takes an ingredient from the loser at random.,TRUE,3
 Narwhal,Quick-Time,The last player to raise their hand out fully extended must discard an ingredient of their choice and give it to the player who drew this card.,TRUE,3
 Groundhog,Quick-Time,The last player to put their hand on the ground (not the table) must discard an ingredient of their choice and give it to the player who drew this card.,TRUE,3
@@ -45,7 +45,7 @@ The Unc,Customer,"(E) I want a dish with at least +6 bitter, no more than +2 swe
 The Challenger,Customer,(H) I want a dish with at least +10 of any attribute. Gain 6 victory bucks upon my completion.,TRUE,1
 The Olive Gardener,Customer,"(H) I want a spaghetti dish. It should have at least +2 salty, +2 umami, +4 tart, +1 spice. Gain 5 victory bucks upon my completion.",TRUE,1
 The Warhead,Customer,"(M) I want a dish with at least +6 sour, no more than +2 salty, and contains at least 3 ingredients. Gain 3 victory bucks upon my completion.",TRUE,1
-The Bulker,Customer,(M) I want a dish with at least 7 cards. Gain 5 victory bucks upon my completion.,TRUE,1
+The Bulker,Customer,(M) I want a dish with at least 7 ingredients. Gain 5 victory bucks upon my completion.,TRUE,1
 The Gatherer,Chef Lead,"Whenever I land on an ingredient tile, I have the option to discard one of my ingredients to draw 2 ingredients instead of 1.",TRUE,1
 The Vendor,Chef Lead,"Whenever an ingredient is bought from the market, I may search through the ingredient deck and put an ingredient of my choice into the market and reshuffle the ingredient deck.",TRUE,1
 The Silent,Chef Lead,Prevent the next time I must give or discard a card when it is not my turn. Refresh this effect when my turn starts again.,TRUE,1

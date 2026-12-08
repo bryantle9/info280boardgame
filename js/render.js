@@ -78,7 +78,7 @@
     const val = sign > 0 ? "+1" : "−1";
     const text = (G.modifierText || "").replace("{value}", val).replace("{attr}", at.name.toLowerCase());
     return frame({
-      kind: "modifier", accent: at.color, badge: A.attr(attrId), name: `${val} ${at.name}`, type: "Modifier · Supplemental",
+      kind: "modifier", accent: at.color, badge: A.attr(attrId), name: `${val} ${at.name}`, type: "Modifier",
       art: `<div class="modbig ${sign > 0 ? "up" : "down"}" style="--c:${at.color}"><div class="modbig__icon">${A.attr(attrId)}</div><div class="modbig__num">${val}</div></div>`,
       body: `<div class="card__text">${esc(text)}</div>`,
       foot: "Modifier"
@@ -118,7 +118,6 @@
     if (c.minIngredients) rows.push({ icon: plate, text: `At least <b>${c.minIngredients}</b> ${ingWord(c.minIngredients)}` });
     if (c.maxIngredients) rows.push({ icon: plate, text: `<b>${c.maxIngredients}</b> or less ${ingWord(c.maxIngredients)}` });
     if (c.exactIngredients) rows.push({ icon: plate, text: `Only <b>${c.exactIngredients}</b> ${ingWord(c.exactIngredients)}` });
-    if (c.minCards) rows.push({ icon: plate, text: `At least <b>${c.minCards}</b> cards` });
     return rows;
   }
 

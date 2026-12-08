@@ -106,7 +106,6 @@
   -webkit-text-stroke: 1.1cqw var(--ink); paint-order: stroke fill;
   text-shadow: 0 1.4cqw 0 var(--ink);
 }
-.modbig.down .modbig__num { color: #fff; }
 .card--modifier .card__art { background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 12%, #FFFDF7) 0 4cqw, color-mix(in srgb, var(--accent) 20%, #FFFDF7) 4cqw 8cqw); }
 
 /* quick-time: dark event card */

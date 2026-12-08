@@ -30,6 +30,10 @@ Serving a customer opens a checker that adds up the dish and turns green when it
 
 Quick-time minigames (Rock Paper Scissors, Narwhal, Categories, and so on) still happen at the table. The card pops up with buttons to record who won, and the board moves the cards for you.
 
+Every pop-up has a View board button. It hides the pop-up so you can check the board, hands, or customers, and a Back to pop-up button brings it right back.
+
+Each hand shows ingredients, modifiers, and the play area (kept quick-time cards like Coupon or Robber) in separate rows.
+
 Undo steps back one action. The game saves in your browser, so refreshing won't lose it. Hover any small card to see it big.
 
 ### Print sheets
@@ -61,13 +65,17 @@ These aren't in the rulebook yet, so the current numbers are stand ins that matc
 * Copy counts for the 50 ingredient cards and 30 quick-time cards.
 * The board tile mix. Right now it's 32 tiles. 11 ingredient, 7 quick-time, 6 tables, 4 market, 3 kitchen, 1 start.
 * Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 1.
-* Whether modifiers count toward "ingredients" on customer cards. Set `modifiersCountAsIngredients` in `js/data.js`. It's off for now.
+
+## Ingredients vs modifiers
+
+Ingredients and modifiers are separate card types. Modifiers add +1 or −1 to a dish's flavor, but they never count as ingredients. That means every "ingredients" requirement on a customer card (including The Bulker's 7) and Health Inspection's 7+ count only use ingredient cards. A dish needs at least 1 ingredient card. The rulebook still calls modifiers "supplemental ingredients," so that line should get updated.
 
 ## Rules questions found while building
 
 * The scoring example (2 salt + 1 sugar) breaks the supplemental rule, since all 3 cards are supplemental.
 * A Glitch that flips into the market gets discarded and replaced. The rulebook only covers drawing one.
 * Small text fixes on the cards. The Unc and The Warhead said "victory points," and the Vendor said "brought" instead of "bought."
+* The Bulker now reads "at least 7 ingredients" instead of "at least 7 cards," so modifiers can't pad the count.
 
 ## Put it online
 

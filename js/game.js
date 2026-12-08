@@ -28,7 +28,6 @@
   const P = () => S.players[S.turn];
   const nm = (c) => R.cardName(c);
   const isIng = (c) => c.kind === "ingredient";
-  const countsAsIngredient = (c) => c.kind === "ingredient" || (G.modifiersCountAsIngredients && c.kind === "modifier");
   function mk(kind, props) { return Object.assign({ uid: ++S.uid, kind }, props); }
   function log(msg, p) { S.log.push({ msg, pid: p ? p.id : null }); if (S.log.length > 250) S.log.shift(); }
   function tileLabel(i) {
@@ -102,11 +101,13 @@
       const wrap = document.createElement("div");
       wrap.className = "modal";
       wrap.innerHTML = `<div class="modal__box${wide ? " wide" : ""}" role="dialog" aria-modal="true">
+        <button class="btn btn--small btn--ghost modal__peek" type="button" title="Hide this pop-up to look at the board, then come back">View board</button>
         ${title ? `<h2 class="modal__title">${title}</h2>` : ""}${text ? `<p class="modal__text">${text}</p>` : ""}
         <div class="modal__body">${html}</div><div class="modal__buttons"></div></div>`;
+      wrap.querySelector(".modal__peek").onclick = () => peekBoard(true);
       const bar = wrap.querySelector(".modal__buttons");
       let done = false;
-      const close = (v) => { if (done) return; done = true; wrap.remove(); hidePreview(); resolve(v); };
+      const close = (v) => { if (done) return; done = true; wrap.remove(); hidePreview(); if (!document.querySelector(".modal")) peekBoard(false); resolve(v); };
       buttons.forEach((b) => {
         const el = document.createElement("button");
         el.className = "btn" + ({ ghost: " btn--ghost", green: " btn--green", red: " btn--red", blue: " btn--blue" }[b.kind] || "");
@@ -121,6 +122,16 @@
       if (first) first.focus({ preventScroll: true });
     });
   }
+  /* "View board" hides every open pop-up until the player clicks Back */
+  function peekBoard(on) {
+    document.body.classList.toggle("peeking", on);
+    const back = $("#peekBack");
+    if (back) back.hidden = !on;
+    hidePreview();
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && document.body.classList.contains("peeking")) peekBoard(false);
+  });
   const choose = (o) => openModal(o);
   const info = (title, text, html) => openModal({ title, text, html, buttons: [{ label: "OK", value: true }] });
 
@@ -270,16 +281,27 @@
   async function tileKitchen(p) {
     const take = Math.min(p.chef === "hoarder" ? G.kitchenTake + 1 : G.kitchenTake, supplyLeft());
     if (!take) { log("The modifier supply is empty."); return; }
-    const keys = [];
-    G.attributes.forEach((a) => ["1", "-1"].forEach((s) => keys.push(a.id + ":" + s)));
+    // one column per attribute: name on top, +1 in the middle row, -1 on the bottom row
+    const kbtn = (attr, sign) => `<button class="kbtn" data-k="${attr}:${sign}"><span class="pick">${R.modifierCard(attr, sign)}</span><span class="left" data-left></span></button>`;
+    const order = [];
+    G.attributes.forEach((a) => order.push(a.id + ":1"));
+    G.attributes.forEach((a) => order.push(a.id + ":-1"));
     const picks = await openModal({
       title: `Kitchen: take ${take} ${plural(take, "modifier")}`,
-      text: p.chef === "hoarder" ? "The Hoarder takes 1 extra." : "Click a modifier to take it. Click again to add another copy.",
+      text: (p.chef === "hoarder" ? "The Hoarder takes 1 extra. " : "") + "Click a modifier to take it. Click it again for another copy.",
       wide: true,
-      html: `<div class="kitchen">${keys.map((k) => {
-        const [attr, sign] = k.split(":");
-        return `<button class="kbtn" data-k="${k}"><span class="pick">${R.modifierCard(attr, +sign)}</span><span class="left" data-left></span></button>`;
-      }).join("")}</div><div class="modal__note" data-note></div>`,
+      html: `<div class="kwrap">
+        <div class="kitchen">
+          ${G.attributes.map((a) => `<div class="khead" style="--c:${a.color}">${A.attr(a.id)}<span>${a.name}</span></div>`).join("")}
+          ${G.attributes.map((a) => kbtn(a.id, 1)).join("")}
+          ${G.attributes.map((a) => kbtn(a.id, -1)).join("")}
+        </div>
+        <aside class="kpicks">
+          <div class="kpicks__title">${esc(p.name)} takes</div>
+          <div class="kpicks__count" data-note></div>
+          <div class="kpicks__list" data-picks></div>
+        </aside>
+      </div>`,
       buttons: [{ label: "Clear", value: "__clear", kind: "ghost", key: "clear" }, { label: "Take them", value: "__ok", key: "ok" }],
       onMount(root, close) {
         const chosen = {};
@@ -296,8 +318,21 @@
           });
           ok.disabled = n !== take;
           root.querySelector("[data-note]").textContent = `${n} of ${take} picked`;
+          const list = order.filter((k) => chosen[k]);
+          root.querySelector("[data-picks]").innerHTML = list.length
+            ? list.map((k) => {
+              const [attr, sign] = k.split(":");
+              return `<div class="kpick"><div class="kpick__card">${R.modifierCard(attr, +sign)}</div>
+                <div class="kpick__name">${+sign > 0 ? "+1" : "−1"} ${esc(R.ATTR[attr].name)}${chosen[k] > 1 ? ` <b>x${chosen[k]}</b>` : ""}</div>
+                <button class="kpick__x" data-rm="${k}" title="Put one back">✕</button></div>`;
+            }).join("")
+            : `<div class="kpicks__empty">Nothing yet. Click a modifier on the left.</div>`;
         };
         $$(".kbtn", root).forEach((b) => (b.onclick = () => { chosen[b.dataset.k] = (chosen[b.dataset.k] || 0) + 1; upd(); }));
+        root.querySelector("[data-picks]").addEventListener("click", (e) => {
+          const x = e.target.closest("[data-rm]"); if (!x) return;
+          const k = x.dataset.rm; chosen[k]--; if (!chosen[k]) delete chosen[k]; upd();
+        });
         root.querySelector('[data-key="clear"]').onclick = () => { Object.keys(chosen).forEach((k) => delete chosen[k]); upd(); };
         ok.onclick = () => { const out = []; Object.entries(chosen).forEach(([k, n]) => { for (let i = 0; i < n; i++) out.push(k); }); close(out); };
         upd();
@@ -323,7 +358,7 @@
       title: `Quick-time: ${esc(q.name)}`, wide: true,
       html: `<div class="modal__hero">${R.card(c)}<div class="helpers">${quickHelpers(q, p)}</div></div>`,
       buttons: q.keep
-        ? [{ label: "Discard instead", value: "discard", kind: "ghost" }, { label: "Keep in play area", value: "keep" }]
+        ? [{ label: "Discard instead", value: "discard", kind: "ghost" }, { label: `Keep in ${p.name}'s play area`, value: "keep" }]
         : [{ label: "Done", value: "done" }],
       onMount(root) { wireQuickHelpers(root, q, p); }
     });
@@ -419,7 +454,7 @@
         once(b);
         const lines = [];
         for (const x of S.players) {
-          const ings = x.hand.filter(countsAsIngredient);
+          const ings = x.hand.filter(isIng);
           if (ings.length < 7) continue;
           if (await silentBlocks(x)) { lines.push(`${esc(x.name)} used The Silent.`); continue; }
           const n = ings.length - 3;
@@ -480,7 +515,7 @@
   }
   function evaluate(cust, dish, wild) {
     const totals = {}; G.attributes.forEach((a) => (totals[a.id] = 0));
-    let ingCount = 0, hasSupp = false, hasMain = false, wildMissing = false;
+    let ingCount = 0, modCount = 0, hasSupp = false, hasMain = false, wildMissing = false;
     dish.forEach((c) => {
       if (c.kind === "ingredient") {
         const ing = R.ING[c.id]; ingCount++;
@@ -488,11 +523,11 @@
         if (ing.wild) { if (wild[c.uid]) totals[wild[c.uid]] += ing.wild; else wildMissing = true; }
         if (ing.supplemental) hasSupp = true; else hasMain = true;
       } else if (c.kind === "modifier") {
-        totals[c.attr] += c.sign; hasSupp = true;
-        if (G.modifiersCountAsIngredients) ingCount++;
+        totals[c.attr] += c.sign; modCount++;   // modifiers add flavor but are never ingredients
       }
     });
     const A_ = R.ATTR, f = R.fmt, checks = [];
+    if (!ingCount) checks.push({ ok: false, text: "Needs at least 1 ingredient card (modifiers don't count)" });
     if (hasSupp) checks.push({ ok: hasMain, text: "Has a non-supplemental ingredient (supplementals need one)" });
     if (wildMissing) checks.push({ ok: false, text: "Pick an attribute for each Cracker" });
     Object.entries(cust.min || {}).forEach(([k, v]) => checks.push({ ok: totals[k] >= v, text: `At least +${v} ${A_[k].name.toLowerCase()} (dish has ${f(totals[k])})` }));
@@ -501,8 +536,7 @@
     if (cust.minIngredients) checks.push({ ok: ingCount >= cust.minIngredients, text: `At least ${cust.minIngredients} ingredients (dish has ${ingCount})` });
     if (cust.maxIngredients) checks.push({ ok: ingCount <= cust.maxIngredients, text: `${cust.maxIngredients} or less ingredients (dish has ${ingCount})` });
     if (cust.exactIngredients) checks.push({ ok: ingCount === cust.exactIngredients, text: `Only ${cust.exactIngredients} ingredient (dish has ${ingCount})` });
-    if (cust.minCards) checks.push({ ok: dish.length >= cust.minCards, text: `At least ${cust.minCards} cards (dish has ${dish.length})` });
-    return { totals, ingCount, checks, ok: dish.length > 0 && checks.every((c) => c.ok) };
+    return { totals, ingCount, modCount, checks, ok: ingCount > 0 && checks.every((c) => c.ok) };
   }
   function rewardFor(cust, dish, ev) {
     let bucks = cust.reward; const notes = [];
@@ -512,6 +546,13 @@
     return { bucks, notes };
   }
 
+  function serveGroup(label, cards, empty) {
+    const wildSel = (c) => R.ING[c.id] && R.ING[c.id].wild
+      ? `<div class="wildpick" hidden>as <select data-wild="${c.uid}"><option value="">pick</option>${G.attributes.map((a) => `<option value="${a.id}">${a.name}</option>`).join("")}</select></div>` : "";
+    return `<div class="serve__group"><div class="serve__label">${label}</div><div class="serve__hand">${cards.length
+      ? sortHand(cards).map((c) => `<div class="pick" data-uid="${c.uid}">${R.card(c)}${wildSel(c)}</div>`).join("")
+      : `<div class="hand__empty">${empty}</div>`}</div></div>`;
+  }
   async function serve(p) {
     const custCard = S.customer.card, cust = R.CUST[custCard.id];
     const hand = p.hand.filter((c) => c.kind === "ingredient" || c.kind === "modifier");
@@ -519,7 +560,8 @@
       title: `Serve ${esc(cust.name)}`, wide: true,
       html: `<div class="serve">${R.card(custCard)}<div>
         <div class="modal__text" style="margin:0">Pick cards from ${esc(p.name)}'s hand to make the dish.</div>
-        <div class="serve__hand">${hand.length ? hand.map((c) => `<div class="pick" data-uid="${c.uid}">${R.card(c)}${R.ING[c.id] && R.ING[c.id].wild ? `<div class="wildpick" hidden>as <select data-wild="${c.uid}"><option value="">pick</option>${G.attributes.map((a) => `<option value="${a.id}">${a.name}</option>`).join("")}</select></div>` : ""}</div>`).join("") : `<div class="hand__empty">No ingredients in hand.</div>`}</div>
+        <div class="serve__scroll">${serveGroup("Ingredients", hand.filter(isIng), "No ingredient cards in hand.")}${serveGroup("Modifiers", hand.filter((c) => c.kind === "modifier"), "No modifiers in hand.")}</div>
+        <div class="serve__counts" data-counts></div>
         <div class="serve__totals" data-totals></div><div class="checks" data-checks></div><div class="modal__note" data-reward></div>
       </div></div>`,
       buttons: [{ label: "Not now", value: null, kind: "ghost" }, { label: "Serve anyway", value: "__force", kind: "ghost", key: "force" }, { label: "Serve dish", value: "__ok", kind: "green", key: "ok" }],
@@ -529,11 +571,12 @@
         const upd = () => {
           const dish = hand.filter((c) => sel.has(c.uid));
           const ev = evaluate(cust, dish, wild);
+          root.querySelector("[data-counts]").innerHTML = `<span><b>${ev.ingCount}</b> ${plural(ev.ingCount, "ingredient")}</span><span><b>${ev.modCount}</b> ${plural(ev.modCount, "modifier")}</span>`;
           root.querySelector("[data-totals]").innerHTML = G.attributes.map((a) => `<div class="serve__tot">${A.attr(a.id)}<b>${R.fmt(ev.totals[a.id])}</b><small>${a.name}</small></div>`).join("");
           root.querySelector("[data-checks]").innerHTML = dish.length ? ev.checks.map((c) => `<div class="check${c.ok ? " ok" : ""}"><i>${c.ok ? "✓" : "✕"}</i>${esc(c.text)}</div>`).join("") : `<div class="modal__note">Nothing picked yet.</div>`;
           const rw = rewardFor(cust, dish, ev);
           root.querySelector("[data-reward]").textContent = dish.length ? `Worth ${rw.bucks} victory ${plural(rw.bucks, "buck")}${rw.notes.length ? " (" + rw.notes.join(", ") + ")" : ""}.` : "";
-          ok.disabled = !ev.ok; force.disabled = !dish.length || ev.ok;
+          ok.disabled = !ev.ok; force.disabled = !ev.ingCount || ev.ok;
         };
         $$(".pick", root).forEach((el) => {
           el.addEventListener("click", (e) => {
@@ -807,9 +850,16 @@
     const tots = G.attributes.filter((a) => t[a.id]).map((a) => `<span class="tot">${A.attr(a.id)}${R.fmt(t[a.id])}</span>`).join("") + (wild ? `<span class="tot">${A.wild()}+${wild * 2} any</span>` : "");
     [...selected].forEach((u) => { if (!v.hand.some((c) => c.uid === u)) selected.delete(u); });
     const others = S.players.filter((x) => x !== v);
-    el.innerHTML = `<h3><span>${esc(v.name)}'s hand (${v.hand.length})</span><span class="hand__tabs">${S.players.map((x, i) => `<button class="tab${i === handView ? " on" : ""}" style="--c:${x.color}" data-view="${i}">${esc(x.name)}</button>`).join("")}</span></h3>
+    const ings = v.hand.filter(isIng), mods = v.hand.filter((c) => c.kind === "modifier");
+    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}" data-uid="${c.uid}">${R.card(c)}</div>`;
+    const group = (label, count, inner) => `<div class="hand__group"><div class="hand__label">${label} <span>${count}</span></div>${inner}</div>`;
+    el.innerHTML = `<h3><span>${esc(v.name)}'s hand</span><span class="hand__tabs">${S.players.map((x, i) => `<button class="tab${i === handView ? " on" : ""}" style="--c:${x.color}" data-view="${i}">${esc(x.name)}</button>`).join("")}</span></h3>
       ${tots ? `<div class="hand__totals">${tots}</div>` : ""}
-      <div class="hand__cards">${v.hand.length ? sortHand(v.hand).map((c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}" data-uid="${c.uid}">${R.card(c)}</div>`).join("") : `<div class="hand__empty">No cards yet. Land on ingredient tiles, the market, or a kitchen.</div>`}</div>
+      <div class="hand__scroll">
+        ${group("Ingredients", ings.length, `<div class="hand__cards">${ings.length ? sortHand(ings).map(pickHTML).join("") : `<div class="hand__empty">No ingredients yet. Land on ingredient tiles or the market.</div>`}</div>`)}
+        ${group("Modifiers", mods.length, `<div class="hand__cards">${mods.length ? sortHand(mods).map(pickHTML).join("") : `<div class="hand__empty">No modifiers yet. Land on a kitchen.</div>`}</div>`)}
+        ${v.play.length ? group("Play area", v.play.length, `<div class="hand__cards hand__cards--play">${v.play.map((c) => `<div class="playcard">${R.card(c)}</div>`).join("")}</div>`) : ""}
+      </div>
       <div class="hand__tools">
         <button class="btn btn--small btn--ghost" data-do="discardSel" ${selected.size ? "" : "disabled"}>Discard picked</button>
         <button class="btn btn--small btn--ghost" data-do="giveSel" ${selected.size && others.length ? "" : "disabled"}>Give picked to</button>
@@ -828,7 +878,7 @@
       return `<div class="pl${i === S.turn ? " active" : ""}" style="--c:${p.color}">
         <div class="pl__chef">${R.chefCard(p.chef)}</div>
         <div><div class="pl__name"><span class="pl__dot"></span>${esc(p.name)}</div>
-          <div class="pl__meta">${esc(R.CHEF[p.chef].name)} · ${p.hand.length} ${plural(p.hand.length, "card")}${extra.length ? " · " + extra.join(" · ") : ""}</div>
+          <div class="pl__meta">${esc(R.CHEF[p.chef].name)} · ${p.hand.filter(isIng).length} ingr · ${p.hand.filter((c) => c.kind === "modifier").length} mod${extra.length ? " · " + extra.join(" · ") : ""}</div>
           ${p.play.length ? `<div class="pl__play">${p.play.map((c) => `<div class="mini">${R.card(c)}</div>`).join("")}</div>` : ""}
           ${p.chef === "critic" ? `<button class="btn btn--small btn--ghost" style="margin-top:5px" data-do="peek" data-p="${i}">Peek next customer</button>` : ""}
           <div class="bar"><i style="width:${Math.min(100, (p.bucks / G.winBucks) * 100)}%"></i></div>
@@ -856,6 +906,7 @@
     if (pk) { const u = +pk.dataset.uid; selected.has(u) ? selected.delete(u) : selected.add(u); renderHand(); return; }
     const b = e.target.closest("[data-do]");
     if (!b || b.disabled) return;
+    if (busy) { toast(document.body.classList.contains("peeking") ? "Click Back to pop-up to finish it first." : "Finish the pop-up first."); return; }
     const v = S.players[handView];
     switch (b.dataset.do) {
       case "roll": act(async () => rollDice()); break;
@@ -1011,6 +1062,7 @@
     save(); render(); toast("Undid the last action.");
   };
   $("#btnNew").onclick = () => showSetup();
+  $("#peekBack").onclick = () => peekBoard(false);
   $("#btnRules").onclick = () => showRules();
 
   /* ---------- start ---------- */

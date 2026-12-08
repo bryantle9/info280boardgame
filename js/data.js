@@ -16,7 +16,8 @@ window.GAME = {
   marketSlots: 3,
   kitchenTake: 3,                  // modifiers taken on a kitchen tile (Hoarder takes 4)
   marketSwapCost: 3,               // ingredients discarded to grab from the market before your turn
-  modifiersCountAsIngredients: false, // rules question for the team. false = only ingredient cards count toward "ingredients"
+  // Ingredients and modifiers are separate. Only ingredient cards count as "ingredients"
+  // on customer cards, Health Inspection, and market swaps. A dish needs at least 1 ingredient.
 
   attributes: [
     { id: "sweet",  name: "Sweet",  color: "#EE7FAA" },
@@ -49,7 +50,7 @@ window.GAME = {
 
   /* 70 modifier cards. Five +1 and five -1 for every attribute */
   modifierCopies: 5,
-  modifierText: "Supplemental ingredient. Gives {value} {attr} when used to create a dish.",
+  modifierText: "Adds {value} {attr} to a dish. Modifiers are not ingredients.",
 
   /* 30 quick-time cards */
   quickTimes: [
@@ -93,8 +94,7 @@ window.GAME = {
 
   /* 10 customer cards
      min = at least, max = no more than
-     minIngredients / maxIngredients / exactIngredients count ingredient cards
-     minCards counts every card in the dish
+     minIngredients / maxIngredients / exactIngredients count ingredient cards only (never modifiers)
      anyAttrMin = at least this much of any one attribute */
   customers: [
     { id: "dessertdiner", name: "Dessert Diner", difficulty: "E", reward: 2,
@@ -126,8 +126,8 @@ window.GAME = {
       min: { sour: 6 }, max: { salty: 2 }, minIngredients: 3,
       text: "I want a dish with at least +6 sour, no more than +2 salty, and contains at least 3 ingredients. Gain 3 victory bucks upon my completion." },
     { id: "bulker", name: "The Bulker", difficulty: "M", reward: 5,
-      minCards: 7,
-      text: "I want a dish with at least 7 cards. Gain 5 victory bucks upon my completion." }
+      minIngredients: 7,
+      text: "I want a dish with at least 7 ingredients. Gain 5 victory bucks upon my completion." }
   ],
 
   /* Board. 32 tiles in a loop, read clockwise from Start.
