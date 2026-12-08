@@ -14,7 +14,7 @@
     customer:   { name: "Customer",   color: "#7A4A2B", icon: "customer" },
     chef:       { name: "Chef Lead",  color: "#2F3E6B", icon: "start" }
   };
-  const SPECIAL = { meteorite: "#6E5A8A", glitch: "#7B6BE0", cracker: "#C98E3E" };
+  const SPECIAL = { meteorite: "#6E5A8A", glitch: "#7B6BE0", cracker: "#C98E3E", imitationcrab: "#E8735C" };
   const DIFF = { E: { name: "Easy", color: "#4CAF50" }, M: { name: "Medium", color: "#F59B2B" }, H: { name: "Hard", color: "#E2523B" } };
 
   const byId = (list) => Object.fromEntries(list.map((x) => [x.id, x]));
@@ -200,8 +200,9 @@
     if (i === side * 3) return [max, max];
     return [max, max - (i - side * 3)];
   }
-  function tileType(t) { return t.startsWith("customer") ? "customer" : t; }
-  function custNum(t) { return t.startsWith("customer") ? parseInt(t.slice(8), 10) : null; }
+  function tileType(t) { return t.startsWith("table") ? "customer" : t; }
+  function tableOf(t) { return t.startsWith("table") ? t.slice(5) : null; }   // "tableB" -> "B"
+  function tableForRoll(n) { return Object.keys(G.tables).find((k) => G.tables[k].includes(n)) || null; }
   function pips(n) {
     const spots = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }[n] || [];
     return `<span class="pips">${Array.from({ length: 9 }, (_, k) => `<i${spots.includes(k + 1) ? ' class="on"' : ""}></i>`).join("")}</span>`;
@@ -217,15 +218,15 @@
   function tileHTML(t, i) {
     const type = tileType(t);
     const info = G.tileInfo[type];
-    const num = custNum(t);
+    const table = tableOf(t);
     const [r, c] = tilePos(i);
     const corner = i % (G.board.length / 4) === 0;
-    const text = type === "kitchen" ? `Take ${G.kitchenTake} modifiers` : info.text;
+    const text = type === "kitchen" ? `Take ${G.kitchenTake} modifiers. Once per lap` : info.text;
     return `<div class="tile tile--${type}${corner ? " tile--corner" : ""}" data-i="${i}" style="grid-row:${r};grid-column:${c}">
       <div class="tile__body">
-        <div class="tile__name">${type === "customer" ? "Table" : esc(info.name)}</div>
+        <div class="tile__name">${table ? `Table ${table}` : esc(info.name)}</div>
         <div class="tile__icon">${A.tile(type)}</div>
-        ${num ? `<div class="tile__num">${pips(num)}<b>${num}</b></div>` : `<div class="tile__text">${esc(text)}</div>`}
+        ${table ? `<div class="tile__num">${(G.tables[table] || []).map(pips).join("")}</div>` : `<div class="tile__text">${esc(text)}</div>`}
       </div>
       <span class="tile__arrow tile__arrow--${arrowFor(i)}"></span>
       <div class="tile__tokens"></div>
@@ -257,6 +258,6 @@
   window.RENDER = {
     DECK, DIFF, ING, QT, CHEF, CUST, ATTR, esc, fmt,
     ingredientCard, modifierCard, quickCard, chefCard, customerCard, backCard, card, cardName, catalog,
-    requirementRows, boardHTML, tilePos, tileType, custNum, pips
+    requirementRows, boardHTML, tilePos, tileType, tableOf, tableForRoll, pips
   };
 })();

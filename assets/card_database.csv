@@ -10,6 +10,7 @@ Mushrooms,Ingredient,+2 umami,TRUE,6
 Meteorite Chunk,Ingredient,"If this is used in a dish, +1 victory buck.",TRUE,2
 Glitch,Ingredient,"Upon drawing this, discard and draw 2 new ingredients.",TRUE,3
 Cracker,Ingredient,+2 any characteristic of your choice. Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,4
+Imitation Crab,Ingredient,"Upon drawing this or buying it from the market, discard it. Pick an opponent and steal 1 random ingredient from them.",TRUE,17
 +1 Sweet,Modifier,Adds +1 sweet to a dish. Modifiers are not ingredients.,TRUE,5
 -1 Sweet,Modifier,Adds -1 sweet to a dish. Modifiers are not ingredients.,TRUE,5
 +1 Salty,Modifier,Adds +1 salty to a dish. Modifiers are not ingredients.,TRUE,5
@@ -53,4 +54,4 @@ The Chaotic,Chef Lead,"At the end of my turn, draw a quick-time card regardless 
 The Line Cook,Chef Lead,Start the game with 1 ingredient card.,TRUE,1
 The Sous Chef,Chef Lead,"Once per turn, move 1 extra tile.",TRUE,1
 The Food Critic,Chef Lead,You can peek at the next customer before it's placed.,TRUE,1
-The Hoarder,Chef Lead,"When landing on a kitchen tile, take 4 modifiers instead of 3.",TRUE,1
+The Hoarder,Chef Lead,"When landing on a kitchen tile, take 3 modifiers instead of 2.",TRUE,1

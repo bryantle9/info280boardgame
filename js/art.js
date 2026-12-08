@@ -256,6 +256,46 @@
         [[28, 168], [168, 26], [176, 176], [22, 50]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#E8B365" ${st(2.5)}/>`).join("") +
         sparkle(172, 96, 0.8, "#fff")
       );
+    },
+    imitationcrab: () => {
+      // a crab stick in a fake glasses, nose, and mustache disguise, holding up a cardboard claw
+      const fibers = [62, 76, 90, 104, 118, 132].map((x) => `<path d="M${x} 116 L${x + 4} 128" stroke="#F2C9BC" stroke-width="2.5" stroke-linecap="round"/>`).join("");
+      const slice = (cx, cy, r) =>
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#FFF6F0" ${st(3.5)}/>` +
+        `<path d="M${cx - r + 2} ${cy - 2} A${r - 2} ${r - 2} 0 0 1 ${cx + r - 2} ${cy - 2} Z" fill="#E8735C"/>` +
+        `<path d="M${cx - r * 0.5} ${cy + r * 0.2} Q${cx} ${cy + r * 0.55} ${cx + r * 0.5} ${cy + r * 0.2}" fill="none" stroke="#F2C9BC" stroke-width="2.5"/>` +
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" ${st(3.5)}/>`;
+      return svg(
+        shadow(100, 182, 64) +
+        // the cardboard claw on a stick, behind the body
+        `<path d="M158 124 L164 66" stroke="#C98E3E" stroke-width="6" stroke-linecap="round"/>` +
+        `<path d="M158 124 L164 66" stroke="${O}" stroke-width="2" stroke-linecap="round" opacity="0.35"/>` +
+        // top pincer, bottom pincer, then the palm over both
+        `<path d="M156 50 C150 30 160 12 180 6 C178 16 176 26 174 40 Z" fill="#E2523B" ${st(4)}/>` +
+        `<path d="M176 60 C190 60 200 46 198 26 C190 32 184 38 172 44 Z" fill="#E2523B" ${st(4)}/>` +
+        `<ellipse cx="166" cy="56" rx="17" ry="14" fill="#E2523B" ${st(4)} transform="rotate(-30 166 56)"/>` +
+        `<path d="M156 52 Q160 46 168 46" fill="none" stroke="#F7A08E" stroke-width="3.5" stroke-linecap="round"/>` +
+        `<path d="M162 22 Q166 16 172 13" fill="none" stroke="#F7A08E" stroke-width="3" stroke-linecap="round"/>` +
+        `<g transform="rotate(-10 100 108)">` +
+        // body: white crab stick with an orange top
+        `<rect x="30" y="76" width="140" height="64" rx="32" fill="#FFF6F0" ${st()}/>` +
+        `<path d="M62 79 H138 A29 29 0 0 1 166 104 H34 A29 29 0 0 1 62 79 Z" fill="#E8735C"/>` +
+        `<path d="M50 92 L54 100 M72 86 L75 96 M128 86 L125 96 M148 92 L145 100" stroke="#C9523D" stroke-width="2.5" stroke-linecap="round"/>` +
+        fibers +
+        `<rect x="30" y="76" width="140" height="64" rx="32" fill="none" ${st()}/>` +
+        // disguise
+        `<path d="M72 92 Q84 84 96 92 M104 92 Q116 84 128 92" fill="none" stroke="#2E1E14" stroke-width="7" stroke-linecap="round"/>` +
+        `<circle cx="85" cy="106" r="11" fill="#fff" stroke="#2E1E14" stroke-width="4"/><circle cx="115" cy="106" r="11" fill="#fff" stroke="#2E1E14" stroke-width="4"/>` +
+        `<path d="M96 104 Q100 100 104 104" fill="none" stroke="#2E1E14" stroke-width="4"/>` +
+        `<ellipse cx="86" cy="107" rx="4.5" ry="5.5" fill="${O}"/><ellipse cx="114" cy="107" rx="4.5" ry="5.5" fill="${O}"/>` +
+        `<circle cx="84.5" cy="105" r="1.8" fill="#fff"/><circle cx="112.5" cy="105" r="1.8" fill="#fff"/>` +
+        `<ellipse cx="100" cy="117" rx="8" ry="9" fill="#F4B38F" ${st(3)}/>` +
+        `<path d="M80 126 Q90 120 100 126 Q110 120 120 126 Q114 134 100 130 Q86 134 80 126 Z" fill="#2E1E14"/>` +
+        `<ellipse cx="66" cy="122" rx="6" ry="3.5" fill="${BLUSH}" opacity="0.85"/><ellipse cx="134" cy="122" rx="6" ry="3.5" fill="${BLUSH}" opacity="0.85"/>` +
+        hl("M50 112 Q46 124 56 132") +
+        `</g>` +
+        slice(40, 160, 15) + slice(70, 170, 12)
+      );
     }
   };
 

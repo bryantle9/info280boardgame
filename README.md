@@ -24,7 +24,7 @@ The board runs the rulebook turn loop for you.
 3. Trigger the tiles you landed on in any order. Only chefs that moved trigger.
 4. Trade, then end your turn.
 
-It handles the rest automatically. Glitch redraws, the Robber steal prompt, the market refill (with the Vendor's pick), kitchen modifiers (4 for the Hoarder), and placing customers with a die roll. Each chef lead's passive works too.
+It handles the rest automatically. Glitch redraws, Imitation Crab steals, the Robber steal prompt, the market refill (with the Vendor's pick), kitchen modifiers (3 for the Hoarder), the kitchen lock, and seating customers with a die roll. Each chef lead's passive works too.
 
 Serving a customer opens a checker that adds up the dish and turns green when it meets every requirement. It also checks the supplemental rule and lets you pick what each Cracker counts as. "Serve anyway" is there for house rules during playtests.
 
@@ -62,9 +62,17 @@ python tools/export.py
 
 These aren't in the rulebook yet, so the current numbers are stand ins that match the deck sizes.
 
-* Copy counts for the 50 ingredient cards and 30 quick-time cards.
-* The board tile mix. Right now it's 32 tiles. 11 ingredient, 7 quick-time, 6 tables, 4 market, 3 kitchen, 1 start.
+* Copy counts for the ingredient and quick-time cards. The ingredient deck is 67 cards now (50 regular plus 17 Imitation Crabs).
+* The board tile mix. Right now it's 32 tiles. 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start.
 * Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 1.
+
+## Rule changes since the rulebook
+
+These came from the team after the first draft. The rulebook text should catch up.
+
+* **Kitchens.** A kitchen gives 2 modifiers (the Hoarder takes 3). After a player uses a kitchen, neither of their chefs can land on a kitchen again until one of them passes Start. The board only has 2 kitchens now, in the top left and bottom right corners.
+* **Tables.** There are 3 tables instead of 6. Table A sits in the middle of the top side, Table B on the right side, and Table C on the bottom side. A die roll seats each new customer. 1 or 2 is Table A, 3 or 4 is Table B, and 5 or 6 is Table C. The old table tiles and the top right kitchen became quick-time tiles. A few ingredient and market tiles slid one space so every side keeps its mix.
+* **Imitation Crab.** A new ingredient card that makes up 25% of the ingredient deck (17 of 67). It never stays in your hand. When you draw it or buy it from the market, it gets discarded, you pick an opponent, and you steal 1 random ingredient from them.
 
 ## Ingredients vs modifiers
 
@@ -79,7 +87,7 @@ Ingredients and modifiers are separate card types. Modifiers add +1 or −1 to a
 
 ## Put it online
 
-In this repo's GitHub settings, open Pages and deploy from the `main` branch root. The board then lives at `https://bryantle9.github.io/info280boardgame/`.
+GitHub Pages deploys the `main` branch automatically. The board lives at https://bryantle.net/info280boardgame/ and updates a minute or two after each push.
 
 ## Credits
 

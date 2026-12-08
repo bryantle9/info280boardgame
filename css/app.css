@@ -151,6 +151,12 @@ button { font-family: inherit; }
   border-radius: 99px; padding: 1px 6px; white-space: nowrap; border: 1.5px solid var(--ink);
 }
 .tile.landed { box-shadow: inset 0 0 0 4px #7CC27A; }
+.tile.locked .tile__body { opacity: 0.45; filter: grayscale(0.6); }
+.tile.locked::after {
+  content: "Pass Start first"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-12deg); z-index: 1;
+  background: #2E1E14; color: #FFF7E8; font-family: var(--display); font-weight: 700; font-size: 9px; text-transform: uppercase;
+  border-radius: 6px; padding: 2px 6px; white-space: nowrap; pointer-events: none;
+}
 .tile__tokens { pointer-events: none; align-content: flex-end; padding-bottom: 4%; }
 .token {
   pointer-events: auto; width: 36%; aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer; margin: -3% -5%;

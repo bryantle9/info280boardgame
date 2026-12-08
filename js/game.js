@@ -8,7 +8,7 @@
 (function () {
   const G = window.GAME, R = window.RENDER, A = window.ART;
   const N = G.board.length;
-  const SAVE_KEY = "tcgboard.save.v1";
+  const SAVE_KEY = "tcgboard.save.v2";
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = R.esc;
@@ -31,8 +31,8 @@
   function mk(kind, props) { return Object.assign({ uid: ++S.uid, kind }, props); }
   function log(msg, p) { S.log.push({ msg, pid: p ? p.id : null }); if (S.log.length > 250) S.log.shift(); }
   function tileLabel(i) {
-    const t = G.board[i], type = R.tileType(t), num = R.custNum(t);
-    return type === "customer" ? `Table ${num}` : G.tileInfo[type].name;
+    const t = G.board[i], type = R.tileType(t);
+    return type === "customer" ? `Table ${R.tableOf(t)}` : G.tileInfo[type].name;
   }
   function plural(n, a, b) { return n === 1 ? a : b || a + "s"; }
   function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
@@ -78,6 +78,7 @@
   function drawIngredientSync(p) {
     const c = draw("ingredient"); if (!c) return;
     if (R.ING[c.id].onDraw === "glitch") { discard(c); log(`${p.name} drew a Glitch during setup and drew 2 instead.`, p); drawIngredientSync(p); drawIngredientSync(p); return; }
+    if (R.ING[c.id].onDraw === "steal") { discard(c); log(`${p.name} drew an Imitation Crab during setup. Nobody has ingredients to steal yet, so it got replaced.`, p); drawIngredientSync(p); return; }
     p.hand.push(c);
   }
   function drawForMarket() {
@@ -87,11 +88,11 @@
   }
 
   function placeNextCustomer() {
-    const table = d6();
+    const roll = d6(), table = R.tableForRoll(roll);
     const c = draw("customer");
     if (!c) { S.customer = null; log("No customers left in the deck."); return null; }
-    S.customer = { card: c, table };
-    log(`Rolled a ${table}. ${nm(c)} sits at table ${table}.`);
+    S.customer = { card: c, table, roll };
+    log(`Rolled a ${roll}. ${nm(c)} sits at table ${table}.`);
     return S.customer;
   }
 
@@ -217,9 +218,33 @@
         await drawIngredient(p, 2);
         continue;
       }
+      if (R.ING[c.id].onDraw === "steal") { await imitationSteal(p, c); continue; }
       p.hand.push(c); log(`${p.name} drew ${nm(c)}.`, p); render();
       await robberCheck(p, c);
     }
+  }
+  /* Imitation Crab: discard it, pick an opponent, steal 1 random ingredient from them */
+  async function imitationSteal(p, crab) {
+    discard(crab); render();
+    const targets = S.players.filter((x) => x !== p && x.hand.some(isIng));
+    if (!targets.length) {
+      log(`${p.name} got an Imitation Crab, but nobody has ingredients to steal.`, p);
+      await info("Imitation Crab", "Nobody has any ingredients to steal, so it just gets discarded.", `<div style="width:170px;margin:0 auto">${R.card(crab)}</div>`);
+      return;
+    }
+    const id = await openModal({
+      title: `Imitation Crab for ${esc(p.name)}`,
+      text: "It gets discarded. Pick an opponent to steal 1 random ingredient from.",
+      html: `<div style="width:170px;margin:0 auto">${R.card(crab)}</div>`,
+      buttons: targets.map((x) => ({ label: `${x.name} (${x.hand.filter(isIng).length})`, value: x.id, kind: "red" }))
+    });
+    const victim = S.players.find((x) => x.id === id);
+    if (await silentBlocks(victim)) { log(`${victim.name} blocked the Imitation Crab with The Silent.`, victim); return; }
+    const ings = victim.hand.filter(isIng);
+    const c = ings[rand(ings.length)];
+    takeFromHand(victim, c.uid); p.hand.push(c);
+    log(`${p.name} used Imitation Crab and stole ${nm(c)} from ${victim.name}.`, p); render();
+    toast(`${p.name} stole ${nm(c)} from ${victim.name}.`);
   }
   async function refillMarket(slot) {
     const vendor = S.players.find((p) => p.chef === "vendor");
@@ -253,7 +278,9 @@
     if (!pick || !pick.length) { log(`${p.name} took nothing from the market.`, p); return false; }
     const slot = S.market.findIndex((c) => c && c.uid === pick[0]);
     const c = S.market[slot]; S.market[slot] = null;
-    p.hand.push(c); log(`${p.name} took ${nm(c)} from the market.`, p); render();
+    if (R.ING[c.id].onDraw === "steal") { log(`${p.name} bought ${nm(c)} from the market.`, p); await imitationSteal(p, c); }
+    else { p.hand.push(c); log(`${p.name} took ${nm(c)} from the market.`, p); }
+    render();
     await refillMarket(slot);
     return true;
   }
@@ -606,7 +633,7 @@
     render();
     if (S.winner) return;
     const next = placeNextCustomer(); render();
-    if (next) await info("Next customer", `Rolled a ${next.table}. ${esc(nm(next.card))} sits at table ${next.table}.`, `<div style="width:190px;margin:0 auto">${R.card(next.card)}</div>`);
+    if (next) await info("Next customer", `Rolled a ${next.roll}. ${esc(nm(next.card))} sits at table ${next.table}.`, `<div style="width:190px;margin:0 auto">${R.card(next.card)}</div>`);
   }
 
   /* ---------- turn actions ---------- */
@@ -622,20 +649,69 @@
     const p = P();
     S.dice = [d6(), d6()]; S.movesLeft = S.dice[0] + S.dice[1];
     S.phase = "move"; S.moved = [false, false]; S.selectedAvatar = 0; S.pending = [];
+    S.turnStart = p.avatars.slice(); S.dist = [0, 0]; S.kitchenOverride = false;
     rollingAnim = true;
     log(`${p.name} rolled ${S.dice[0]} + ${S.dice[1]} = ${S.movesLeft}.`, p);
+    checkStuck(); fixSelection();
+  }
+
+  /* Kitchen lock. Once a player uses a kitchen, neither chef can end a move on a kitchen
+     until one of their chefs passes (or lands on) Start. Only 1 kitchen per lap. */
+  const isKitchen = (i) => R.tileType(G.board[i]) === "kitchen";
+  function planOK(p, d) {
+    const st = S.turnStart;
+    const crossed = [0, 1].some((a) => d[a] > 0 && st[a] + d[a] >= N);
+    let kitchens = 0;
+    [0, 1].forEach((a) => { if (d[a] > 0 && isKitchen((st[a] + d[a]) % N)) kitchens++; });
+    return p.kitchenLocked && !crossed ? kitchens === 0 : kitchens <= 1;
+  }
+  function canFinish(p, d, left) {
+    for (let x = 0; x <= left; x++) if (planOK(p, [d[0] + x, d[1] + left - x])) return true;
+    return false;
+  }
+  function stopOK(p, d, a) {
+    // no stopping on a kitchen while locked, and only 1 chef on a kitchen per turn
+    const dest = (S.turnStart[a] + d[a]) % N;
+    if (!isKitchen(dest)) return true;
+    const crossed = [0, 1].some((x) => d[x] > 0 && S.turnStart[x] + d[x] >= N);
+    const b = 1 - a, otherOnKitchen = d[b] > 0 && isKitchen((S.turnStart[b] + d[b]) % N);
+    return (!p.kitchenLocked || crossed) && !otherOnKitchen;
+  }
+  function reachFor(a) {
+    const p = P(), out = {};
+    for (let s = S.movesLeft; s >= 1; s--) {
+      const d = S.dist.slice(); d[a] += s;
+      if (S.kitchenOverride || (stopOK(p, d, a) && canFinish(p, d, S.movesLeft - s))) out[(S.turnStart[a] + d[a]) % N] = s;
+    }
+    return out;
   }
   function reach() {
-    if (!S || S.phase !== "move" || S.selectedAvatar == null) return {};
-    const pos = P().avatars[S.selectedAvatar], out = {};
-    for (let s = S.movesLeft; s >= 1; s--) out[(pos + s) % N] = s;
-    return out;
+    if (!S || S.phase !== "move" || S.selectedAvatar == null || !S.dist) return {};
+    return reachFor(S.selectedAvatar);
+  }
+  function checkStuck() {
+    // almost never happens, but if every split ends on a locked kitchen, let the move through and skip the kitchen
+    if (S.movesLeft > 0 && !S.kitchenOverride && !canFinish(P(), S.dist, S.movesLeft)) {
+      S.kitchenOverride = true;
+      log("Every way to move lands on a locked kitchen, so any move is allowed and the kitchen gives nothing this turn.");
+    }
+  }
+  function fixSelection() {
+    if (S.phase !== "move") return;
+    const a = S.selectedAvatar;
+    if (!Object.keys(reachFor(a)).length && Object.keys(reachFor(1 - a)).length) S.selectedAvatar = 1 - a;
   }
   function moveTo(i) {
     const steps = reach()[i]; if (!steps) return;
     const p = P(), ai = S.selectedAvatar;
-    p.avatars[ai] = i; S.movesLeft -= steps; S.moved[ai] = true;
+    const before = (S.turnStart[ai] + S.dist[ai]);
+    p.avatars[ai] = i; S.movesLeft -= steps; S.moved[ai] = true; S.dist[ai] += steps;
     log(`${p.name} moved chef ${ai + 1} ${steps} ${plural(steps, "tile")} to ${tileLabel(i)}.`, p);
+    if (before < N && before + steps >= N && p.kitchenLocked) {
+      p.kitchenLocked = false;
+      log(`${p.name}'s chef passed Start, so kitchens are open again.`, p);
+    }
+    fixSelection();
     if (S.movesLeft === 0) {
       S.pending = [0, 1].filter((a) => S.moved[a]).map((a) => ({ ai: a, tile: p.avatars[a] }));
       S.phase = "resolve";
@@ -652,11 +728,16 @@
       case "ingredient": await tileIngredient(p); break;
       case "quick": await drawQuick(p); break;
       case "market": await takeFromMarket(p); break;
-      case "kitchen": await tileKitchen(p); break;
+      case "kitchen":
+        if (p.kitchenLocked) { log(`${p.name} already used a kitchen this lap. No modifiers until a chef passes Start.`, p); break; }
+        await tileKitchen(p);
+        p.kitchenLocked = true;
+        log(`${p.name} can't land on a kitchen again until a chef passes Start.`, p);
+        break;
       case "customer": {
-        const num = R.custNum(t);
-        if (S.customer && S.customer.table === num) await serve(p);
-        else log(`Nobody sits at table ${num}. Nothing happens.`, p);
+        const tb = R.tableOf(t);
+        if (S.customer && S.customer.table === tb) await serve(p);
+        else log(`Nobody sits at table ${tb}. Nothing happens.`, p);
         break;
       }
     }
@@ -726,14 +807,14 @@
   /* ---------- new game ---------- */
   function newGame(cfg) {
     S = {
-      version: 1, uid: 0, players: [], turn: 0, firstPlayer: 0, order: cfg.order, round: 1,
+      version: 2, uid: 0, players: [], turn: 0, firstPlayer: 0, order: cfg.order, round: 1,
       phase: "pre", dice: null, movesLeft: 0, moved: [false, false], pending: [], selectedAvatar: 0,
       sousUsed: false, chaoticDone: false, market: [], customer: null, log: [], winner: null, winnerShown: false
     };
     buildDecks();
     cfg.seats.forEach((s, i) => {
       const base = G.players[i];
-      S.players.push({ id: base.id, name: s.name || base.name, color: base.color, dark: base.dark, chef: s.chef, hand: [], play: [], bucks: 0, served: [], avatars: [0, 0], silentReady: true });
+      S.players.push({ id: base.id, name: s.name || base.name, color: base.color, dark: base.dark, chef: s.chef, hand: [], play: [], bucks: 0, served: [], avatars: [0, 0], silentReady: true, kitchenLocked: false });
     });
     log("New game. Every player picked a chef lead.");
     placeNextCustomer();
@@ -764,9 +845,10 @@
       const i = +t.dataset.i;
       t.classList.toggle("reach", r[i] != null);
       if (r[i] != null) t.dataset.steps = r[i]; else delete t.dataset.steps;
-      const num = R.custNum(G.board[i]);
-      t.classList.toggle("has-customer", !!(S.customer && num && S.customer.table === num));
+      const tb = R.tableOf(G.board[i]);
+      t.classList.toggle("has-customer", !!(S.customer && tb && S.customer.table === tb));
       t.classList.toggle("landed", S.phase === "resolve" && S.pending.some((x) => x.tile === i));
+      t.classList.toggle("locked", isKitchen(i) && !!P().kitchenLocked);
       const tok = t.querySelector(".tile__tokens"); tok.innerHTML = "";
     });
     S.players.forEach((p, pi) => p.avatars.forEach((pos, ai) => {
@@ -813,7 +895,8 @@
     } else if (S.phase === "move") {
       actions = [0, 1].map((a) => `<button class="btn btn--small ${S.selectedAvatar === a ? "" : "btn--ghost"}" data-do="sel" data-a="${a}">Chef ${a + 1}${S.moved[a] ? " (moved)" : ""}</button>`).join("") +
         (p.chef === "souschef" && !S.sousUsed ? `<button class="btn btn--small btn--blue" data-do="sous">Sous Chef: +1 move</button>` : "");
-      hint = "Pick a chef, then click a blue tile. You can split moves between both chefs, but you have to use all of them.";
+      hint = "Pick a chef, then click a blue tile. You can split moves between both chefs, but you have to use all of them." +
+        (p.kitchenLocked ? " Kitchens are locked for you until a chef passes Start." : "");
     } else if (S.phase === "resolve") {
       actions = `<div class="pending">${S.pending.map((x, k) => `<button class="btn" data-do="resolve" data-k="${k}">Trigger chef ${x.ai + 1}: ${esc(tileLabel(x.tile))}</button>`).join("")}</div>`;
       hint = S.pending.length > 1 ? "You pick the order the tiles trigger." : "";
@@ -874,6 +957,7 @@
     el.innerHTML = `<h3><span>Chefs</span><span style="opacity:.6">First to ${G.winBucks} wins</span></h3><div class="plist">${S.players.map((p, i) => {
       const extra = [];
       if (p.chef === "silent") extra.push(`Silent ${p.silentReady ? "ready" : "used"}`);
+      if (p.kitchenLocked) extra.push("Kitchen used");
       if (p.served.length) extra.push(`Served ${p.served.length}`);
       return `<div class="pl${i === S.turn ? " active" : ""}" style="--c:${p.color}">
         <div class="pl__chef">${R.chefCard(p.chef)}</div>
@@ -912,7 +996,7 @@
       case "roll": act(async () => rollDice()); break;
       case "swap": act(marketSwap); break;
       case "sel": S.selectedAvatar = +b.dataset.a; render(); break;
-      case "sous": act(async () => { S.movesLeft += 1; S.sousUsed = true; log(`${P().name} used The Sous Chef for 1 extra move.`, P()); }); break;
+      case "sous": act(async () => { S.movesLeft += 1; S.sousUsed = true; log(`${P().name} used The Sous Chef for 1 extra move.`, P()); checkStuck(); fixSelection(); }); break;
       case "resolve": act(() => resolve(+b.dataset.k)); break;
       case "trade": act(trade); break;
       case "end": act(endTurn); break;
@@ -1020,8 +1104,9 @@
           <li><b>Trade</b> with other players if you want, then end your turn.</li></ul>
         <h4>Tiles</h4><ul>
           <li><b>Ingredient</b> draws 1 ingredient. <b>Quick-Time</b> draws a quick-time card for the table.</li>
-          <li><b>Market</b> takes 1 of the 3 market ingredients. <b>Kitchen</b> takes ${G.kitchenTake} modifiers of your choice.</li>
-          <li><b>Table 1 to 6</b> lets you serve the customer if they sit there. After a customer is served, a die roll picks the next table.</li></ul>
+          <li><b>Market</b> takes 1 of the 3 market ingredients. <b>Kitchen</b> takes ${G.kitchenTake} modifiers of your choice. After you use a kitchen, you can't land on one again until a chef passes Start.</li>
+          <li><b>Tables A, B, and C</b> let you serve the customer sitting there. A die roll seats each customer. ${Object.entries(G.tables).map(([k, v]) => `${v.join(" or ")} is ${k}`).join(", ")}.</li>
+          <li><b>Imitation Crab</b> never stays in your hand. When you draw it or buy it, it gets discarded and you steal 1 random ingredient from an opponent.</li></ul>
         <h4>Using this board</h4><ul>
           <li>Hover any card to see it big. Click cards in a hand to pick them for discards or gifts.</li>
           <li>The customer checker turns green when a dish meets every requirement. "Serve anyway" exists for house rules during playtests.</li>
@@ -1067,7 +1152,7 @@
 
   /* ---------- start ---------- */
   const saved = loadSave();
-  if (saved && saved.version === 1 && saved.players && saved.players.length) { S = saved; handView = S.turn; render(); maybeWinner(); }
+  if (saved && saved.version === 2 && saved.players && saved.players.length) { S = saved; handView = S.turn; render(); maybeWinner(); }
   else showSetup();
 
   window.__game = { get state() { return S; }, act, evaluate };

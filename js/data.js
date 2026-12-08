@@ -14,7 +14,8 @@ window.GAME = {
   winBucks: 10,
   startingIngredients: 0,          // rulebook gives no starting hand. Line Cook adds 1.
   marketSlots: 3,
-  kitchenTake: 3,                  // modifiers taken on a kitchen tile (Hoarder takes 4)
+  kitchenTake: 2,                  // modifiers taken on a kitchen tile (Hoarder takes 3)
+  // After a player uses a kitchen, they can't land on any kitchen until one of their chefs passes Start.
   marketSwapCost: 3,               // ingredients discarded to grab from the market before your turn
   // Ingredients and modifiers are separate. Only ingredient cards count as "ingredients"
   // on customer cards, Health Inspection, and market swaps. A dish needs at least 1 ingredient.
@@ -29,7 +30,7 @@ window.GAME = {
     { id: "tart",   name: "Tart",   color: "#9466CF" }
   ],
 
-  /* 50 ingredient cards */
+  /* 67 ingredient cards. 17 Imitation Crabs make up 25% of the deck */
   ingredients: [
     { id: "salt",        name: "Salt",            count: 6, stats: { salty: 2 },  supplemental: true },
     { id: "sugar",       name: "Sugar",           count: 6, stats: { sweet: 2 },  supplemental: true },
@@ -44,7 +45,9 @@ window.GAME = {
     { id: "glitch",      name: "Glitch",          count: 3, stats: {}, onDraw: "glitch",
       text: "Upon drawing this, discard and draw 2 new ingredients." },
     { id: "cracker",     name: "Cracker",         count: 4, stats: {}, wild: 2, supplemental: true,
-      text: "+2 any characteristic of your choice." }
+      text: "+2 any characteristic of your choice." },
+    { id: "imitationcrab", name: "Imitation Crab", count: 17, stats: {}, onDraw: "steal",
+      text: "Upon drawing this or buying it from the market, discard it. Pick an opponent and steal 1 random ingredient from them." }
   ],
   supplementalText: "Another non-supplemental ingredient must be played with me to be a valid dish.",
 
@@ -89,7 +92,7 @@ window.GAME = {
     { id: "linecook",  name: "The Line Cook", text: "Start the game with 1 ingredient card." },
     { id: "souschef",  name: "The Sous Chef", text: "Once per turn, move 1 extra tile." },
     { id: "critic",    name: "The Food Critic", text: "You can peek at the next customer before it's placed." },
-    { id: "hoarder",   name: "The Hoarder",   text: "When landing on a kitchen tile, take 4 modifiers instead of 3." }
+    { id: "hoarder",   name: "The Hoarder",   text: "When landing on a kitchen tile, take 3 modifiers instead of 2." }
   ],
 
   /* 10 customer cards
@@ -130,14 +133,17 @@ window.GAME = {
       text: "I want a dish with at least 7 ingredients. Gain 5 victory bucks upon my completion." }
   ],
 
-  /* Board. 32 tiles in a loop, read clockwise from Start.
-     Customer tiles are numbered 1 to 6 so a die roll picks where the customer sits.
-     PLACEHOLDER mix: 11 ingredient, 7 quick time, 6 customer, 4 market, 3 kitchen, 1 start */
+  /* Tables. A die roll picks where each new customer sits */
+  tables: { A: [1, 2], B: [3, 4], C: [5, 6] },
+
+  /* Board. 32 tiles in a loop, read clockwise from Start (bottom left).
+     Table A sits in the middle of the top side, B on the right side, C on the bottom side.
+     Mix: 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start */
   board: [
-    "start", "ingredient", "quick", "customer1", "ingredient", "market", "ingredient", "quick",
-    "kitchen", "ingredient", "customer2", "quick", "ingredient", "market", "customer3", "ingredient",
-    "kitchen", "quick", "ingredient", "customer4", "ingredient", "market", "quick", "ingredient",
-    "kitchen", "customer5", "ingredient", "quick", "market", "ingredient", "customer6", "quick"
+    "start", "ingredient", "quick", "quick", "ingredient", "market", "ingredient", "quick",
+    "kitchen", "ingredient", "quick", "quick", "tableA", "market", "ingredient", "ingredient",
+    "quick", "quick", "ingredient", "ingredient", "tableB", "market", "quick", "ingredient",
+    "kitchen", "quick", "ingredient", "quick", "tableC", "ingredient", "market", "quick"
   ],
 
   tileInfo: {
@@ -145,8 +151,8 @@ window.GAME = {
     ingredient: { name: "Ingredient", text: "Draw 1 ingredient" },
     quick:      { name: "Quick-Time", text: "Draw 1 quick-time card" },
     market:     { name: "Market",     text: "Take 1 from the market" },
-    kitchen:    { name: "Kitchen",    text: "Take 3 modifiers" },
-    customer:   { name: "Customer",   text: "Serve if the customer sits here" }
+    kitchen:    { name: "Kitchen",    text: "Take 2 modifiers. Once per lap" },
+    customer:   { name: "Table",      text: "Serve the customer sitting here" }
   },
 
   players: [
