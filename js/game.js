@@ -800,6 +800,7 @@
     if (S.turn === S.firstPlayer) S.round++;
     Object.assign(S, { phase: "pre", dice: null, movesLeft: 0, moved: [false, false], pending: [], sousUsed: false, chaoticDone: false, selectedAvatar: 0 });
     const np = P(); if (np.chef === "silent") np.silentReady = true;
+    S.timerLeft = S.timerLength || 0; S.timeUp = false;
     log(`Round ${S.round}. ${np.name}'s turn.`);
     handView = S.turn; selected.clear();
   }
@@ -809,7 +810,8 @@
     S = {
       version: 2, uid: 0, players: [], turn: 0, firstPlayer: 0, order: cfg.order, round: 1,
       phase: "pre", dice: null, movesLeft: 0, moved: [false, false], pending: [], selectedAvatar: 0,
-      sousUsed: false, chaoticDone: false, market: [], customer: null, log: [], winner: null, winnerShown: false
+      sousUsed: false, chaoticDone: false, market: [], customer: null, log: [], winner: null, winnerShown: false,
+      timerLength: cfg.timer || 0, timerLeft: cfg.timer || 0, timerPaused: false, timeUp: false
     };
     buildDecks();
     cfg.seats.forEach((s, i) => {
@@ -833,8 +835,51 @@
   /* ---------- rendering ---------- */
   function render() {
     if (!S) return;
-    renderBoard(); renderTurn(); renderHand(); renderPlayers(); renderLog();
+    renderBoard(); renderTurn(); renderHand(); renderPlayers(); renderLog(); renderTimer();
   }
+
+  /* ---------- turn timer ---------- */
+  const TIMER_OPTS = [0, 60, 120, 180, 240, 300];
+  function timerLabel(v) { return v ? `${v / 60} min per turn` : "Off"; }
+  function clock(sec) { const t = Math.ceil(sec); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; }
+  function renderTimer() {
+    const box = $("#tbTimer"); if (!box) return;
+    const len = (S && S.timerLength) || 0, left = S ? Math.max(0, S.timerLeft || 0) : 0;
+    const sel = $("#timerLen");
+    if (!sel.options.length) sel.innerHTML = TIMER_OPTS.map((v) => `<option value="${v}">${v ? `${v / 60} min` : "Off"}</option>`).join("");
+    if (document.activeElement !== sel) sel.value = String(len);
+    $("#timerTime").textContent = !S ? "Off" : len ? (S.timeUp ? "Time's up" : clock(left)) : "Off";
+    $("#timerPause").hidden = !len || !S || S.phase === "over";
+    $("#timerPause").textContent = S && S.timerPaused ? "\u25B6" : "II";
+    box.classList.toggle("off", !len);
+    box.classList.toggle("warn", !!len && !S.timeUp && left <= 30);
+    box.classList.toggle("up", !!len && !!S.timeUp);
+    box.classList.toggle("paused", !!len && !!S.timerPaused);
+  }
+  function beep() {
+    try {
+      const ctx = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      [0, 0.22, 0.44].forEach((t) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + t;
+        o.type = "sine"; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.25, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+        o.connect(g).connect(ctx.destination); o.start(at); o.stop(at + 0.2);
+      });
+    } catch (e) { /* no audio */ }
+  }
+  let lastTick = Date.now(), tickCount = 0;
+  setInterval(() => {
+    const now = Date.now(), dt = (now - lastTick) / 1000; lastTick = now;
+    if (!S || !S.timerLength || S.timerPaused || S.timeUp || S.phase === "over" || !$("#setup").hidden) return;
+    S.timerLeft = Math.max(0, (S.timerLeft || 0) - dt);
+    if (S.timerLeft === 0) {
+      S.timeUp = true; save(); beep();
+      toast(`Time's up, ${P().name}! Wrap up and end your turn.`);
+      renderTurn();
+    }
+    renderTimer();
+    if (++tickCount % 20 === 0) save();
+  }, 250);
 
   function slotCard(cls, html) { const el = $(`.${cls} .slot__card`); if (el) el.innerHTML = html; }
   function renderBoard() {
@@ -846,7 +891,13 @@
       t.classList.toggle("reach", r[i] != null);
       if (r[i] != null) t.dataset.steps = r[i]; else delete t.dataset.steps;
       const tb = R.tableOf(G.board[i]);
-      t.classList.toggle("has-customer", !!(S.customer && tb && S.customer.table === tb));
+      const here = !!(S.customer && tb && S.customer.table === tb);
+      t.classList.toggle("has-customer", here);
+      const guest = t.querySelector(".tile__guest");
+      if (guest) {
+        const want = here ? S.customer.card.id : "";
+        if (guest.dataset.who !== want) { guest.dataset.who = want; guest.innerHTML = here ? A.customer(want) : ""; }
+      }
       t.classList.toggle("landed", S.phase === "resolve" && S.pending.some((x) => x.tile === i));
       t.classList.toggle("locked", isKitchen(i) && !!P().kitchenLocked);
       const tok = t.querySelector(".tile__tokens"); tok.innerHTML = "";
@@ -865,7 +916,9 @@
     slotCard("slot--quick-discard", topOf(S.decks.quickDiscard) + (S.decks.quickDiscard.length ? cnt(S.decks.quickDiscard.length) : ""));
     slotCard("slot--customer", (S.decks.customer.length ? R.backCard("customer") : "") + cnt(S.decks.customer.length));
     slotCard("slot--modifier", R.backCard("modifier") + cnt(supplyLeft()));
-    slotCard("slot--active-customer", S.customer ? R.card(S.customer.card) + `<span class="table-tag">Table ${S.customer.table}</span>` : "");
+    slotCard("slot--active-customer", S.customer ? R.card(S.customer.card) : "");
+    const banner = $(".spot__banner", wrap);
+    if (banner) banner.innerHTML = S.customer ? `${S.customer.roll ? R.pips(S.customer.roll) : ""}<span>Seated at Table ${S.customer.table}</span>` : "";
     $$(".slot--market .slot__card", wrap).forEach((el, k) => (el.innerHTML = S.market[k] ? R.card(S.market[k]) : ""));
   }
   function wireBoard() {
@@ -908,6 +961,7 @@
       actions = `<button class="btn btn--big" data-do="new">New game</button>`;
       hint = `${esc(w.name)} wins with ${w.bucks} victory bucks.`;
     }
+    if (S.timeUp && S.phase !== "over") hint = `<b>Time's up!</b> Wrap up and end your turn. ` + hint;
     el.innerHTML = `<h3><span>Turn · Round ${S.round}</span><span style="opacity:.6">${S.order === 1 ? "Order as listed" : "Order reversed"}</span></h3>
       <div class="turn__who"><div class="turn__chip">${A.token(p.color, p.dark, "")}</div><div><div class="turn__name">${esc(p.name)}</div><div class="turn__phase">${phaseText}</div></div></div>
       <div class="turn__row"><div class="dice">${dieHTML(S.dice ? S.dice[0] : 0, rollingAnim ? "rolling" : "")}${dieHTML(S.dice ? S.dice[1] : 0, rollingAnim ? "rolling" : "")}</div>
@@ -1034,7 +1088,7 @@
   let setupCfg = null;
   function showSetup() {
     const chefs = shuffle(G.chefLeads.map((c) => c.id));
-    setupCfg = setupCfg || { count: 4, seats: G.players.map((p, i) => ({ name: p.name, chef: chefs[i] })), first: "random", order: 1 };
+    setupCfg = setupCfg || { count: 4, seats: G.players.map((p, i) => ({ name: p.name, chef: chefs[i] })), first: "random", order: 1, timer: 180 };
     const box = $("#setup"); box.hidden = false;
     drawSetup();
   }
@@ -1057,6 +1111,7 @@
           <button class="btn btn--ghost" data-s="deal">Deal random chef leads</button>
           <label>Goes first <select data-s="first"><option value="random">Random</option>${c.seats.slice(0, c.count).map((s, i) => `<option value="${i}"${String(c.first) === String(i) ? " selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>
           <label>Turn order <select data-s="order"><option value="1"${c.order === 1 ? " selected" : ""}>As listed</option><option value="-1"${c.order === -1 ? " selected" : ""}>Reversed</option></select></label>
+          <label>Turn timer <select data-s="timer">${TIMER_OPTS.map((v) => `<option value="${v}"${c.timer === v ? " selected" : ""}>${timerLabel(v)}</option>`).join("")}</select></label>
         </div>
         <div>${dup ? `<span style="font-weight:800;color:#C0392B;margin-right:10px">Two chefs share a chef lead.</span>` : ""}<button class="btn btn--big btn--green" data-s="start">Start game</button></div>
       </div></div>`;
@@ -1072,7 +1127,7 @@
       if (used.some((x, i) => used.indexOf(x) !== i)) { toast("Each chef needs a different chef lead."); return; }
       const first = c.first === "random" ? rand(c.count) : +c.first;
       boardBuilt = false;
-      newGame({ seats: c.seats.slice(0, c.count), first, order: c.order });
+      newGame({ seats: c.seats.slice(0, c.count), first, order: c.order, timer: c.timer });
       $("#setup").hidden = true;
     }
   });
@@ -1089,32 +1144,8 @@
     if (t.dataset.s === "chef") { c.seats[+t.dataset.i].chef = t.value; drawSetup(); }
     if (t.dataset.s === "first") c.first = t.value;
     if (t.dataset.s === "order") c.order = +t.value;
+    if (t.dataset.s === "timer") c.timer = +t.value;
   });
-
-  /* ---------- rules ---------- */
-  function showRules() {
-    openModal({
-      title: "How to play", wide: true,
-      html: `<div class="rules">
-        <h4>Goal</h4><p>Move your 2 chefs around the restaurant to grab ingredients, then combine them into dishes for customers. The first chef to ${G.winBucks} victory bucks wins.</p>
-        <h4>Your turn</h4><ul>
-          <li><b>Before you roll</b>, you can discard ${G.marketSwapCost} ingredients to take 1 from the market (Market swap).</li>
-          <li><b>Roll</b> both dice. Split the total between your 2 chefs however you want, but use every move.</li>
-          <li><b>Trigger</b> the tiles your chefs landed on, in any order. A chef that didn't move doesn't trigger.</li>
-          <li><b>Trade</b> with other players if you want, then end your turn.</li></ul>
-        <h4>Tiles</h4><ul>
-          <li><b>Ingredient</b> draws 1 ingredient. <b>Quick-Time</b> draws a quick-time card for the table.</li>
-          <li><b>Market</b> takes 1 of the 3 market ingredients. <b>Kitchen</b> takes ${G.kitchenTake} modifiers of your choice. After you use a kitchen, you can't land on one again until a chef passes Start.</li>
-          <li><b>Tables A, B, and C</b> let you serve the customer sitting there. A die roll seats each customer. ${Object.entries(G.tables).map(([k, v]) => `${v.join(" or ")} is ${k}`).join(", ")}.</li>
-          <li><b>Imitation Crab</b> never stays in your hand. When you draw it or buy it, it gets discarded and you steal 1 random ingredient from an opponent.</li></ul>
-        <h4>Using this board</h4><ul>
-          <li>Hover any card to see it big. Click cards in a hand to pick them for discards or gifts.</li>
-          <li>The customer checker turns green when a dish meets every requirement. "Serve anyway" exists for house rules during playtests.</li>
-          <li>Undo steps back one action. The game saves in this browser, so a refresh won't lose it.</li></ul>
-      </div>`,
-      buttons: [{ label: "Got it", value: true }]
-    });
-  }
 
   /* ---------- hover preview ---------- */
   const preview = $("#preview");
@@ -1143,12 +1174,25 @@
   document.title = `${G.title} · Digital Board`;
   $("#btnUndo").onclick = () => {
     if (busy || !undoStack.length) return toast("Nothing to undo.");
+    const keep = { len: S.timerLength, left: S.timerLeft, paused: S.timerPaused, up: S.timeUp, turn: S.turn };
     S = JSON.parse(undoStack.pop()); handView = Math.min(handView, S.players.length - 1); selected.clear();
+    // undo never rewinds the clock. Going back to an earlier turn gives that turn a fresh timer
+    S.timerLength = keep.len; S.timerPaused = keep.paused;
+    if (S.turn === keep.turn) { S.timerLeft = keep.left; S.timeUp = keep.up; } else { S.timerLeft = keep.len || 0; S.timeUp = false; }
     save(); render(); toast("Undid the last action.");
   };
   $("#btnNew").onclick = () => showSetup();
   $("#peekBack").onclick = () => peekBoard(false);
-  $("#btnRules").onclick = () => showRules();
+  $("#timerPause").onclick = () => { if (!S || !S.timerLength) return; S.timerPaused = !S.timerPaused; save(); renderTimer(); toast(S.timerPaused ? "Timer paused." : "Timer running."); };
+  $("#timerLen").onchange = (e) => {
+    if (!S) return;
+    const v = +e.target.value;
+    S.timerLength = v; S.timerLeft = v; S.timeUp = false; S.timerPaused = false;
+    if (setupCfg) setupCfg.timer = v;
+    save(); renderTimer(); renderTurn();
+    toast(v ? `Turn timer set to ${v / 60} min. This turn starts over.` : "Turn timer off.");
+  };
+
 
   /* ---------- start ---------- */
   const saved = loadSave();

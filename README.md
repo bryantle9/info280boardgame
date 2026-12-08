@@ -13,6 +13,7 @@ Everything here follows the rulebook and card list.
 | `index.html` | Digital board. Hot seat play for 2 to 4 people on one screen. |
 | `print.html` | Print sheets for every card plus the board. Poker size or 3x5 index cards. |
 | `gallery.html` | Every card design on one page with copy counts. |
+| `rulebook.pdf` | The rulebook with pictures. The board's How to play button opens it. Built from `rulebook.html`. |
 | `assets/` | Ready made exports. Card PNGs, board PNG, print PDFs, and the card database CSV. |
 
 ### Digital board
@@ -34,7 +35,11 @@ Every pop-up has a View board button. It hides the pop-up so you can check the b
 
 Each hand shows ingredients, modifiers, and the play area (kept quick-time cards like Coupon or Robber) in separate rows.
 
-Undo steps back one action. The game saves in your browser, so refreshing won't lose it. Hover any small card to see it big.
+There's a turn timer in the top right. Pick the length on the setup screen (off, or 1 to 5 minutes per turn) and change or pause it anytime from the toolbar. It resets every turn, turns orange in the last 30 seconds, and beeps when time's up. It never ends a turn on its own.
+
+The table with a customer glows, shows the customer's face, and gets an "Order up!" tag. The middle of the board shows the current customer big, with a "Seated at Table" banner.
+
+Hover a board tile to see what it does. Undo steps back one action. The game saves in your browser, so refreshing won't lose it. Hover any small card to see it big.
 
 ### Print sheets
 
@@ -68,11 +73,26 @@ These aren't in the rulebook yet, so the current numbers are stand ins that matc
 
 ## Rule changes since the rulebook
 
-These came from the team after the first draft. The rulebook text should catch up.
+These came from the team after the first draft. `rulebook.pdf` already includes them.
 
 * **Kitchens.** A kitchen gives 2 modifiers (the Hoarder takes 3). After a player uses a kitchen, neither of their chefs can land on a kitchen again until one of them passes Start. The board only has 2 kitchens now, in the top left and bottom right corners.
 * **Tables.** There are 3 tables instead of 6. Table A sits in the middle of the top side, Table B on the right side, and Table C on the bottom side. A die roll seats each new customer. 1 or 2 is Table A, 3 or 4 is Table B, and 5 or 6 is Table C. The old table tiles and the top right kitchen became quick-time tiles. A few ingredient and market tiles slid one space so every side keeps its mix.
 * **Imitation Crab.** A new ingredient card that makes up 25% of the ingredient deck (17 of 67). It never stays in your hand. When you draw it or buy it from the market, it gets discarded, you pick an opponent, and you steal 1 random ingredient from them.
+
+## The rulebook PDF
+
+`rulebook.html` lays out the team's rulebook text with pictures of the board, tiles, cards, and dice. Card counts, the kitchen number, and the table rolls come from `js/data.js`, so running the export keeps the PDF in sync.
+
+The wording is the team's. The only edits are for the rule changes above, plus one grammar fix.
+
+* Title is Culinary Chaos instead of "TCG Name."
+* Game Contents says 67 ingredient cards.
+* How to Start explains which die rolls go to Tables A, B, and C.
+* Kitchen Tile says 2 modifiers, explains the kitchen lock, and says modifiers aren't ingredients.
+* Customer Tile is labeled Tables A, B, C.
+* "if you rolled a 8" is now "if you rolled an 8."
+
+If the team writes its own version, export it as a PDF named `rulebook.pdf` and replace the file in this repo. The How to play button will open the new one.
 
 ## Ingredients vs modifiers
 

@@ -13,8 +13,14 @@
   <header class="topbar">
     <div class="topbar__title"><span class="topbar__logo" id="gameTitle">Culinary Chaos</span><span class="topbar__sub">Digital board</span></div>
     <div class="topbar__actions">
+      <div class="tbtimer" id="tbTimer" title="Turn timer. It resets at the start of every turn.">
+        <svg class="tbtimer__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="#FFF7E8" stroke="#4A2C1D" stroke-width="2.2"/><path d="M12 9v4.5l3 2" fill="none" stroke="#4A2C1D" stroke-width="2.2" stroke-linecap="round"/><path d="M9.5 2.5h5" stroke="#4A2C1D" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="tbtimer__time" id="timerTime">Off</span>
+        <button class="tbtimer__btn" id="timerPause" type="button" title="Pause or resume the timer">II</button>
+        <select class="tbtimer__len" id="timerLen" aria-label="Turn timer length"></select>
+      </div>
       <button class="btn btn--ghost" id="btnUndo" title="Undo the last action">Undo</button>
-      <button class="btn btn--ghost" id="btnRules">How to play</button>
+      <a class="btn btn--ghost" href="rulebook.pdf" target="_blank" rel="noopener" title="Opens the rulebook PDF">How to play</a>
       <a class="btn btn--ghost" href="print.html" target="_blank" rel="noopener">Print cards</a>
       <button class="btn btn--ghost" id="btnNew">New game</button>
     </div>

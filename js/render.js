@@ -215,18 +215,21 @@
     return "left";
   }
 
-  function tileHTML(t, i) {
+  function tileHTML(t, i, mode) {
     const type = tileType(t);
     const info = G.tileInfo[type];
     const table = tableOf(t);
     const [r, c] = tilePos(i);
     const corner = i % (G.board.length / 4) === 0;
     const text = type === "kitchen" ? `Take ${G.kitchenTake} modifiers. Once per lap` : info.text;
-    return `<div class="tile tile--${type}${corner ? " tile--corner" : ""}" data-i="${i}" style="grid-row:${r};grid-column:${c}">
+    const tip = table ? `Table ${table}. A roll of ${(G.tables[table] || []).join(" or ")} seats a customer here` : text;
+    const q = G.board.length / 4, sideName = i < q ? "left" : i < q * 2 ? "top" : i < q * 3 ? "right" : "bottom";
+    return `<div class="tile tile--${type}${corner ? " tile--corner" : ""}" data-i="${i}" data-side="${sideName}" style="grid-row:${r};grid-column:${c}" title="${esc(tip)}">
       <div class="tile__body">
         <div class="tile__name">${table ? `Table ${table}` : esc(info.name)}</div>
         <div class="tile__icon">${A.tile(type)}</div>
-        ${table ? `<div class="tile__num">${(G.tables[table] || []).map(pips).join("")}</div>` : `<div class="tile__text">${esc(text)}</div>`}
+        ${table ? `<div class="tile__guest"></div>` : ""}
+        ${table ? `<div class="tile__num">${(G.tables[table] || []).map(pips).join("")}</div>` : mode === "print" ? `<div class="tile__text">${esc(text)}</div>` : ""}
       </div>
       <span class="tile__arrow tile__arrow--${arrowFor(i)}"></span>
       <div class="tile__tokens"></div>
@@ -234,23 +237,27 @@
   }
 
   function boardHTML(mode) {
-    const tiles = G.board.map(tileHTML).join("");
+    const tiles = G.board.map((t, i) => tileHTML(t, i, mode)).join("");
+    const print = mode === "print";
     const slot = (label, cls = "", inner = "") => `<div class="slot ${cls}"><div class="slot__card">${inner}</div><div class="slot__label">${label}</div></div>`;
     const marketSlots = Array.from({ length: G.marketSlots }, (_, k) => slot(`Market ${k + 1}`, "slot--market", "")).join("");
     const center = `<div class="board__center">
       <div class="center__title"><div class="logo">${esc(G.title)}</div><div class="logo__sub">${esc(G.subtitle)}</div></div>
-      <div class="center__row center__decks">
-        ${slot("Ingredients", "slot--deck slot--ingredient", mode === "print" ? backCard("ingredient") : "")}
-        ${slot("Discard", "slot--discard slot--ingredient-discard")}
-        ${slot("Quick-Time", "slot--deck slot--quick", mode === "print" ? backCard("quick") : "")}
-        ${slot("Discard", "slot--discard slot--quick-discard")}
+      <div class="center__mid">
+        <div class="center__decks">
+          ${slot("Ingredients", "slot--deck slot--ingredient", print ? backCard("ingredient") : "")}
+          ${slot("Discard", "slot--discard slot--ingredient-discard")}
+          ${slot("Customers", "slot--deck slot--customer", print ? backCard("customer") : "")}
+          ${slot("Quick-Time", "slot--deck slot--quick", print ? backCard("quick") : "")}
+          ${slot("Discard", "slot--discard slot--quick-discard")}
+          ${slot("Modifiers", "slot--deck slot--modifier", print ? backCard("modifier") : "")}
+        </div>
+        <div class="center__spot">
+          <div class="spot__banner"></div>
+          ${slot("Current customer", "slot--active-customer")}
+        </div>
       </div>
       <div class="center__row center__market"><div class="market__awning"></div>${marketSlots}</div>
-      <div class="center__row center__bottom">
-        ${slot("Customers", "slot--deck slot--customer", mode === "print" ? backCard("customer") : "")}
-        ${slot("Current customer", "slot--active-customer")}
-        ${slot("Modifiers", "slot--deck slot--modifier", mode === "print" ? backCard("modifier") : "")}
-      </div>
     </div>`;
     return `<div class="board board--${mode}"><div class="board__grid">${tiles}${center}</div></div>`;
   }

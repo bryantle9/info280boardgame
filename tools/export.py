@@ -92,6 +92,13 @@ def main():
             pdf.wait_for_timeout(500)
             pdf.pdf(path=str(OUT / "print" / name), prefer_css_page_size=True, print_background=True)
 
+        # rulebook PDF (the digital board's How to play button opens this)
+        rb = browser.new_page()
+        rb.goto(f"{base}/rulebook.html")
+        rb.evaluate("document.fonts.ready")
+        rb.wait_for_timeout(500)
+        rb.pdf(path=str(ROOT / "rulebook.pdf"), prefer_css_page_size=True, print_background=True)
+
         browser.close()
     httpd.shutdown()
     print("Exported to", OUT)

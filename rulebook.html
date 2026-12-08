@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Culinary Chaos · Rulebook</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/board.css">
+  <style>
+    /* Rulebook layout. Text is the team's rulebook. Pictures are filled in by the script below. */
+    @page { size: letter; margin: 0.55in 0.6in; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: var(--body); color: var(--ink); background: #CFC4AF; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 11pt; line-height: 1.4; }
+    .doc { width: 8.5in; margin: 24px auto; background: var(--paper); padding: 0.55in 0.6in; box-shadow: 0 6px 18px rgba(0,0,0,0.25); }
+    @media print { html, body { background: #fff; } .doc { width: auto; margin: 0; padding: 0; box-shadow: none; background: none; } }
+
+    .hero { display: grid; grid-template-columns: 1fr auto; gap: 0.2in; align-items: center; border-bottom: 3px solid var(--ink); padding-bottom: 0.15in; margin-bottom: 0.15in; }
+    .hero h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 31pt; line-height: 0.95; text-transform: uppercase; color: #FFD84A; -webkit-text-stroke: 2.2px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
+    .hero .sub { font-family: var(--display); font-weight: 600; font-size: 12pt; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 6px; }
+    .cast { display: flex; gap: 4px; }
+    .cast i { display: block; width: 0.55in; height: 0.55in; }
+    .cast svg { width: 100%; height: 100%; }
+
+    h2 {
+      font-family: var(--display); font-weight: 700; font-size: 17pt; text-transform: uppercase; letter-spacing: 0.03em;
+      margin: 0.2in 0 0.08in; display: flex; align-items: center; gap: 10px; break-after: avoid;
+    }
+    h2::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #E2523B; border: 2px solid var(--ink); }
+    p { margin: 0 0 0.09in; }
+    ul.goals { margin: 0 0 0.1in; padding-left: 20px; }
+    ul.goals li { margin-bottom: 3px; }
+    b { font-weight: 900; }
+
+    .contents { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.11in; }
+    .item { background: #FFF7E8; border: 2px solid var(--ink); border-radius: 12px; padding: 9px; display: grid; grid-template-columns: 1in 1fr; gap: 12px; align-items: center; break-inside: avoid; }
+    .item .pic { width: 1in; }
+    .item .pic svg { width: 100%; height: auto; display: block; }
+    .item .pic .card { width: 0.82in; margin: 0 auto; }
+    .item .pic .board { width: 1in; }
+    .item h4 { margin: 0 0 3px; font-family: var(--display); font-size: 12pt; line-height: 1.1; }
+    .item div.t { font-size: 10pt; line-height: 1.3; }
+    .item .pic.tokens { gap: 4px; }
+    .item .pic.dice .die { width: 0.46in; height: 0.46in; padding: 5px; border-radius: 9px; }
+    .tokens { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .dice { display: flex; gap: 6px; justify-content: center; }
+    .die { width: 0.3in; height: 0.3in; border-radius: 6px; background: #fff; border: 2px solid var(--ink); display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; gap: 1px; }
+    .die i { border-radius: 50%; }
+    .die i.on { background: var(--ink); }
+
+    .twocol { display: grid; grid-template-columns: 1fr 3.1in; gap: 0.22in; align-items: start; break-inside: avoid; }
+    .figure { background: #FFF7E8; border: 2px solid var(--ink); border-radius: 14px; padding: 8px; break-inside: avoid; }
+    .figure .cap { font-size: 8.5pt; font-weight: 800; text-align: center; margin-top: 6px; opacity: 0.8; }
+    .seat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .seat div { background: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 5px 4px; text-align: center; font-family: var(--display); font-weight: 700; font-size: 10pt; }
+    .seat .dice { margin-bottom: 3px; }
+    .seat .die { width: 0.24in; height: 0.24in; padding: 2px; }
+
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0.06in 0 0.12in; }
+    .step { background: #FFF7E8; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 6px; text-align: center; break-inside: avoid; position: relative; }
+    .step .n { position: absolute; top: -9px; left: -9px; width: 22px; height: 22px; border-radius: 50%; background: #FFD84A; border: 2px solid var(--ink); font-family: var(--display); font-weight: 700; font-size: 10pt; display: grid; place-items: center; }
+    .step .ic { height: 0.55in; display: flex; justify-content: center; align-items: center; gap: 3px; }
+    .step .ic svg { height: 100%; width: auto; }
+    .step h4 { margin: 4px 0 0; font-family: var(--display); font-size: 10pt; }
+
+    .tiles { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .tilerow { display: grid; grid-template-columns: 0.66in 1fr; gap: 10px; align-items: center; break-inside: avoid; }
+    .tilechip { width: 0.66in; height: 0.66in; border-radius: 9px; border: 2px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px; }
+    .tilechip svg { width: 70%; height: auto; }
+    .tilechip span { font-family: var(--display); font-weight: 700; font-size: 6.5pt; text-transform: uppercase; line-height: 1; text-align: center; }
+    .tilerow p { margin: 0; }
+    .page-break { break-before: page; }
+    .example { display: flex; gap: 8px; justify-content: center; }
+    .example .card { width: 1.35in; }
+    .foot { margin-top: 0.2in; font-size: 8pt; text-align: center; opacity: 0.6; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+    <header class="hero">
+      <div><h1 id="title">Culinary Chaos</h1><div class="sub">Rulebook</div></div>
+      <div class="cast" id="cast"></div>
+    </header>
+
+    <h2>Goals</h2>
+    <ul class="goals">
+      <li>Navigate around the restaurant board with your own 2 chef pieces to grab and process ingredients</li>
+      <li>Combine ingredients gathered into dishes to give to customers around the restaurant board to get victory bucks</li>
+      <li>The first player to accumulate <span data-g="win">10</span> victory bucks wins the game!</li>
+    </ul>
+
+    <h2>Game Contents</h2>
+    <div class="contents">
+      <div class="item"><div class="pic" data-pic="board"></div><div><h4>Foldable restaurant board</h4><div class="t">This will be the board you move around to perform game objectives!</div></div></div>
+      <div class="item"><div class="pic" data-pic="chef"></div><div><h4><span data-g="chefs">8</span> chef lead cards</h4><div class="t">You will choose one of these at the start of your game to get a special passive throughout the game!</div></div></div>
+      <div class="item"><div class="pic tokens" data-pic="tokens"></div><div><h4>8 chef avatars (2 each for 4 distinct colors)</h4><div class="t">You will move these throughout the board to gain ingredients and meet game objectives!</div></div></div>
+      <div class="item"><div class="pic" data-pic="ingredient"></div><div><h4>Deck of <span data-g="ingredients">67</span> ingredient cards</h4><div class="t">You will draw these throughout the game to build dishes for customers!</div></div></div>
+      <div class="item"><div class="pic" data-pic="customer"></div><div><h4>Deck of <span data-g="customers">10</span> customer cards</h4><div class="t">Fulfill the conditions of customers to win the game!</div></div></div>
+      <div class="item"><div class="pic" data-pic="quick"></div><div><h4>Deck of <span data-g="quick">30</span> quick-time cards</h4><div class="t">Draw these for short minigames and events to gain/lose resources</div></div></div>
+      <div class="item"><div class="pic" data-pic="modifier"></div><div><h4>Deck of <span data-g="modifiers">70</span> modifier cards</h4><div class="t">Use these to adjust the values of your dishes!</div></div></div>
+      <div class="item"><div class="pic dice" data-pic="dice"></div><div><h4>2 six sided dice</h4><div class="t">Used throughout the entirety of the game (more inside the rulebook)!</div></div></div>
+    </div>
+
+    <h2>How to Start</h2>
+    <div class="twocol">
+      <div>
+        <p>Start by having each player choose their chef lead card, a card that grants the player a passive effect throughout the game. Format the table so each player is in one corner or edge with their play area in front of them. Place your chef lead card in your play area.</p>
+        <p>Next, roll one die to determine where the first customer will be on the restaurant board (<span data-g="seating">1 or 2 is Table A, 3 or 4 is Table B, 5 or 6 is Table C</span>) and draw what customer will be placed there by drawing one card from the customer deck.</p>
+        <p>Then, draw 3 ingredients and place them in the market spaces in the center of the board.</p>
+        <p>Finally, place all chef avatars in the start tile and determine who will go first (rock paper scissors, dice roll, random, etc.) and whether the turn order is clockwise or counterclockwise.</p>
+      </div>
+      <div class="figure">
+        <div data-pic="bigboard"></div>
+        <div class="seat" data-pic="seat"></div>
+        <div class="cap">Roll one die to seat each customer</div>
+      </div>
+    </div>
+
+    <h2>Gameplay Loop</h2>
+    <div class="steps" data-pic="steps"></div>
+    <p>Before your turn, the player has the option to discard 3 of their ingredient cards in exchange for grabbing an ingredient from the market (labeled as market). If this is done, fill in the missing space with a new ingredient from the deck.</p>
+    <p>On your turn, roll two dice, with its total determining how many tiles you can move in your turn. You may split the total number of your dice between your two chef avatars. For example if you rolled an 8, you can move 8 tiles with one avatar or move 2 tiles with one avatar and then 6 with the other. However, you must use up all moves provided by your dice roll (e.g. you can’t move a total of 7 tiles when you roll 9).</p>
+    <p>After you use up your moves, the tiles your avatars land on will trigger. The player during their turn can decide the order in which the tile events trigger. If the player only moved one avatar that turn, then only the avatar that moved will trigger the event of a tile.</p>
+    <p>After these events are triggered, the player has the option to offer trades with other players to gain a more valuable hand of ingredients.</p>
+
+    <h2>Types of Game Tiles</h2>
+    <div class="tiles">
+      <div class="tilerow"><div class="tilechip" data-tile="ingredient"></div><p><b>Ingredient Tile:</b> Draw one ingredient card from the deck and add it to your hand.</p></div>
+      <div class="tilerow"><div class="tilechip" data-tile="quick"></div><p><b>Quick-Time Tile:</b> Draw one quick-time card from the deck and players around the table perform that action.</p></div>
+      <div class="tilerow"><div class="tilechip" data-tile="market"></div><p><b>Market Tile:</b> The player can choose any one ingredient from the market and add it to their hand, filling in the gap with a new ingredient from the deck.</p></div>
+      <div class="tilerow"><div class="tilechip" data-tile="kitchen"></div><p><b>Kitchen Tile:</b> The player can grab any <span data-g="kitchen">2</span> modifier cards into their hand. Modifiers provide +1 or -1 to an attribute when used to create a dish, but they don't count as ingredients. After using a kitchen, the player can't land on another kitchen tile until one of their chefs passes the start tile again.</p></div>
+      <div class="tilerow"><div class="tilechip" data-tile="customer"></div><p><b>Customer Tile (Tables A, B, C):</b> If the customer IS NOT designated at the specific tile the player lands on, then nothing happens. If the customer IS designated at the specific tile the player lands on, then the player has the option to discard any number of ingredients in their hands to satisfy the customer requirement and gain victory bucks according to the details of the customer card. Then, roll one die to determine where the next customer will be and then draw a customer from the deck to determine what the conditions will be for that tile.</p></div>
+    </div>
+
+    <h2>Scoring</h2>
+    <div class="twocol">
+      <div>
+        <p>Established previously, the first player to reach <span data-g="win">10</span> or more victory bucks wins the game. This is done primarily through satisfying customers when landing on a customer tile. This is done by fulfilling a customer card’s conditions utilizing the ingredients in your hand and its attributes.</p>
+        <p>For instance, one customer’s condition is that their desired dish must be at least +4 salty, at least +2 sweet, and contain at least 3 ingredients. One way to fulfill this is to discard 2 salt (which each grants +2 salty) and 1 sugar (which grants +2 sweet). By doing this, you earn the victory bucks designated by the card and an additional effect if the card specifies.</p>
+      </div>
+      <div class="figure">
+        <div class="example" data-pic="example"></div>
+        <div class="cap">A customer card lists what the dish needs and what it pays</div>
+      </div>
+    </div>
+    <div class="foot" id="foot"></div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script>
+    (function () {
+      const G = window.GAME, R = window.RENDER, A = window.ART;
+      const sum = (a) => a.reduce((x, y) => x + y, 0);
+      const $ = (s) => document.querySelectorAll(s);
+      const set = (key, val) => $(`[data-g="${key}"]`).forEach((el) => (el.textContent = val));
+      const pic = (key, html) => $(`[data-pic="${key}"]`).forEach((el) => (el.innerHTML = html));
+      const die = (n) => {
+        const spots = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] }[n] || [];
+        return `<div class="die">${Array.from({ length: 9 }, (_, k) => `<i class="${spots.includes(k + 1) ? "on" : ""}"></i>`).join("")}</div>`;
+      };
+
+      document.getElementById("title").textContent = G.title;
+      document.title = `${G.title} · Rulebook`;
+      set("win", G.winBucks);
+      set("chefs", G.chefLeads.length);
+      set("ingredients", sum(G.ingredients.map((i) => i.count)));
+      set("customers", G.customers.length);
+      set("quick", sum(G.quickTimes.map((q) => q.count)));
+      set("modifiers", G.attributes.length * G.modifierCopies * 2);
+      set("kitchen", G.kitchenTake);
+      set("seating", Object.entries(G.tables).map(([k, v]) => `${v.join(" or ")} is Table ${k}`).join(", ").replace(/, ([^,]*)$/, ", $1"));
+
+      document.getElementById("cast").innerHTML = ["jalapeno", "mushrooms", "imitationcrab", "meteorite"].map((id) => `<i>${A.ingredient(id)}</i>`).join("");
+      pic("board", R.boardHTML("print"));
+      pic("bigboard", R.boardHTML("print"));
+      pic("chef", R.chefCard("gatherer"));
+      pic("tokens", G.players.map((p, i) => A.token(p.color, p.dark, (i % 2) + 1)).join(""));
+      pic("ingredient", R.ingredientCard("lime"));
+      pic("customer", R.customerCard("dessertdiner"));
+      pic("quick", R.quickCard("narwhal"));
+      pic("modifier", R.modifierCard("sweet", 1));
+      pic("dice", die(3) + die(5));
+      pic("seat", Object.entries(G.tables).map(([k, v]) => `<div><div class="dice">${v.map(die).join("")}</div>Table ${k}</div>`).join(""));
+      pic("steps", [
+        ["Market swap", "Optional. Trade 3 ingredients for 1 from the market", A.tile("market")],
+        ["Roll and move", "Split the dice total between your 2 chefs", die(4) + die(4)],
+        ["Trigger tiles", "Pick the order your landed tiles go off", A.tile("ingredient") + A.tile("quick")],
+        ["Trade", "Offer trades, then end your turn", A.token(G.players[0].color, G.players[0].dark, "") + A.token(G.players[1].color, G.players[1].dark, "")]
+      ].map(([h, t, ic], i) => `<div class="step"><span class="n">${i + 1}</span><div class="ic">${ic}</div><h4>${h}</h4><div style="font-size:8.5pt;line-height:1.2">${t}</div></div>`).join(""));
+      const tileBg = { ingredient: "#FBD3AA", quick: "#3B2340", market: "#FFF1D6", kitchen: "#D5DBE6", customer: "#EAD3B5" };
+      $("[data-tile]").forEach((el) => {
+        const t = el.dataset.tile;
+        el.style.background = tileBg[t];
+        el.style.color = t === "quick" ? "#FFD84A" : "#4A2C1D";
+        el.innerHTML = A.tile(t) + `<span>${t === "customer" ? "Table" : G.tileInfo[t].name}</span>`;
+      });
+      pic("example", R.customerCard("deepfried"));
+      document.getElementById("foot").textContent = `${G.title} · INFO 280 · Joshua Ton, Shin Jingjang, Quang Nguyen, Bryant Le`;
+    })();
+  </script>
+</body>
+</html>
