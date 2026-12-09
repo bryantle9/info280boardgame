@@ -69,7 +69,7 @@ python tools/export.py
 
 These aren't in the rulebook yet, so the current numbers are stand ins that match the deck sizes.
 
-* Copy counts for the ingredient and quick-time cards. The ingredient deck is 67 cards now (50 regular plus 17 Imitation Crabs).
+* Copy counts for the ingredient and quick-time cards. The ingredient deck is 56 cards now (50 regular plus 6 Imitation Crabs).
 * The board tile mix. Right now it's 32 tiles. 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start.
 * Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 1.
 
@@ -79,7 +79,7 @@ These came from the team after the first draft. `rulebook.pdf` already includes 
 
 * **Kitchens.** A kitchen gives 2 modifiers (the Hoarder takes 3). After a player uses a kitchen, neither of their chefs can land on a kitchen again until one of them passes Start. The board only has 2 kitchens now, in the top left and bottom right corners.
 * **Tables.** There are 3 tables instead of 6. Table A sits in the middle of the top side, Table B on the right side, and Table C on the bottom side. A die roll seats each new customer. 1 or 2 is Table A, 3 or 4 is Table B, and 5 or 6 is Table C. The old table tiles and the top right kitchen became quick-time tiles. A few ingredient and market tiles slid one space so every side keeps its mix.
-* **Imitation Crab.** A new ingredient card that makes up 25% of the ingredient deck (17 of 67). You may discard it during your turn to steal an ingredient from another player.
+* **Imitation Crab.** A new ingredient card with 6 copies in the ingredient deck (56 cards total). You may discard it during your turn to steal an ingredient from another player.
 * **Glitch.** You may discard it during your turn to draw 2 ingredients.
 * **Discard piles.** Ingredients, quick-time cards, customers, and modifiers each have their own discard pile. The moment a deck runs out, its discard pile gets shuffled back in.
 

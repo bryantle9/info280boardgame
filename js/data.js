@@ -30,7 +30,7 @@ window.GAME = {
     { id: "tart",   name: "Tart",   color: "#9466CF" }
   ],
 
-  /* 67 ingredient cards. 17 Imitation Crabs make up 25% of the deck */
+  /* 56 ingredient cards (50 regular plus 6 Imitation Crabs) */
   ingredients: [
     { id: "salt",        name: "Salt",            count: 6, stats: { salty: 2 },  supplemental: true },
     { id: "sugar",       name: "Sugar",           count: 6, stats: { sweet: 2 },  supplemental: true },
@@ -46,7 +46,7 @@ window.GAME = {
       text: "You may discard this during your turn to draw 2 ingredients." },
     { id: "cracker",     name: "Cracker",         count: 4, stats: {}, wild: 2, supplemental: true,
       text: "+2 any characteristic of your choice." },
-    { id: "imitationcrab", name: "Imitation Crab", count: 17, stats: {}, action: "steal",
+    { id: "imitationcrab", name: "Imitation Crab", count: 6, stats: {}, action: "steal",
       text: "You may discard this during your turn to steal an ingredient from another player." }
   ],
   supplementalText: "Another non-supplemental ingredient must be played with me to be a valid dish.",
