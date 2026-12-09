@@ -99,9 +99,9 @@
 }
 .logo__sub { font-family: var(--display); font-weight: 600; font-size: 1.7cqw; text-transform: uppercase; letter-spacing: 0.12em; margin-top: 0.5cqw; }
 .center__row { display: flex; gap: 1.6cqw; align-items: flex-start; justify-content: center; width: 100%; }
-.center__mid { display: flex; gap: 3.4cqw; align-items: center; justify-content: center; width: 100%; }
-.center__decks { display: grid; grid-template-columns: repeat(3, 9cqw); gap: 1.4cqw 1.3cqw; }
-.center__decks .slot { width: 9cqw; }
+.center__mid { display: flex; gap: 3cqw; align-items: center; justify-content: center; width: 100%; }
+.center__decks { display: grid; grid-template-columns: repeat(4, 8.6cqw); gap: 1.4cqw 1.1cqw; }
+.center__decks .slot { width: 8.6cqw; }
 .center__spot { display: flex; flex-direction: column; align-items: center; gap: 0.9cqw; }
 .spot__banner {
   display: flex; align-items: center; gap: 1cqw;

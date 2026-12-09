@@ -42,12 +42,12 @@ window.GAME = {
     { id: "mushrooms",   name: "Mushrooms",       count: 6, stats: { umami: 2 } },
     { id: "meteorite",   name: "Meteorite Chunk", count: 2, stats: {}, bonusBucks: 1,
       text: "If this is used in a dish, +1 victory buck." },
-    { id: "glitch",      name: "Glitch",          count: 3, stats: {}, onDraw: "glitch",
-      text: "Upon drawing this, discard and draw 2 new ingredients." },
+    { id: "glitch",      name: "Glitch",          count: 3, stats: {}, action: "draw2",
+      text: "You may discard this during your turn to draw 2 ingredients." },
     { id: "cracker",     name: "Cracker",         count: 4, stats: {}, wild: 2, supplemental: true,
       text: "+2 any characteristic of your choice." },
-    { id: "imitationcrab", name: "Imitation Crab", count: 17, stats: {}, onDraw: "steal",
-      text: "Upon drawing this or buying it from the market, discard it. Pick an opponent and steal 1 random ingredient from them." }
+    { id: "imitationcrab", name: "Imitation Crab", count: 17, stats: {}, action: "steal",
+      text: "You may discard this during your turn to steal an ingredient from another player." }
   ],
   supplementalText: "Another non-supplemental ingredient must be played with me to be a valid dish.",
 

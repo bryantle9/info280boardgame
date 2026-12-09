@@ -8,9 +8,9 @@ Green Apple,Ingredient,+2 tart,TRUE,5
 Bittermelon,Ingredient,+4 bitter,TRUE,4
 Mushrooms,Ingredient,+2 umami,TRUE,6
 Meteorite Chunk,Ingredient,"If this is used in a dish, +1 victory buck.",TRUE,2
-Glitch,Ingredient,"Upon drawing this, discard and draw 2 new ingredients.",TRUE,3
+Glitch,Ingredient,You may discard this during your turn to draw 2 ingredients.,TRUE,3
 Cracker,Ingredient,+2 any characteristic of your choice. Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,4
-Imitation Crab,Ingredient,"Upon drawing this or buying it from the market, discard it. Pick an opponent and steal 1 random ingredient from them.",TRUE,17
+Imitation Crab,Ingredient,You may discard this during your turn to steal an ingredient from another player.,TRUE,17
 +1 Sweet,Modifier,Adds +1 sweet to a dish. Modifiers are not ingredients.,TRUE,5
 -1 Sweet,Modifier,Adds -1 sweet to a dish. Modifiers are not ingredients.,TRUE,5
 +1 Salty,Modifier,Adds +1 salty to a dish. Modifiers are not ingredients.,TRUE,5

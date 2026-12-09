@@ -13,7 +13,7 @@ Everything here follows the rulebook and card list.
 | `index.html` | Digital board. Hot seat play for 2 to 4 people on one screen. |
 | `print.html` | Print sheets for every card plus the board. Poker size or 3x5 index cards. |
 | `gallery.html` | Every card design on one page with copy counts. |
-| `rulebook.pdf` | The rulebook with pictures. The board's How to play button opens it. Built from `rulebook.html`. |
+| `rulebook.pdf` | The team's final rulebook, downloaded from the masterdoc as is. The board's How to play button opens it. |
 | `assets/` | Ready made exports. Card PNGs, board PNG, print PDFs, and the card database CSV. |
 
 ### Digital board
@@ -25,11 +25,13 @@ The board runs the rulebook turn loop for you.
 3. Trigger the tiles you landed on in any order. Only chefs that moved trigger.
 4. Trade, then end your turn.
 
-It handles the rest automatically. Glitch redraws, Imitation Crab steals, the Robber steal prompt, the market refill (with the Vendor's pick), kitchen modifiers (3 for the Hoarder), the kitchen lock, and seating customers with a die roll. Each chef lead's passive works too.
+It handles the rest automatically. The Robber steal prompt, the market refill (with the Vendor's pick), kitchen modifiers (3 for the Hoarder), the kitchen lock, and seating customers with a die roll. Each chef lead's passive works too.
 
 Serving a customer opens a checker that adds up the dish and turns green when it meets every requirement. It also checks the supplemental rule and lets you pick what each Cracker counts as. "Serve anyway" is there for house rules during playtests.
 
 Quick-time minigames (Rock Paper Scissors, Narwhal, Categories, and so on) still happen at the table. The card pops up with buttons to record who won, and the board moves the cards for you.
+
+Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Click one, then click Use to play it.
 
 Every pop-up has a View board button. It hides the pop-up so you can check the board, hands, or customers, and a Back to pop-up button brings it right back.
 
@@ -77,22 +79,13 @@ These came from the team after the first draft. `rulebook.pdf` already includes 
 
 * **Kitchens.** A kitchen gives 2 modifiers (the Hoarder takes 3). After a player uses a kitchen, neither of their chefs can land on a kitchen again until one of them passes Start. The board only has 2 kitchens now, in the top left and bottom right corners.
 * **Tables.** There are 3 tables instead of 6. Table A sits in the middle of the top side, Table B on the right side, and Table C on the bottom side. A die roll seats each new customer. 1 or 2 is Table A, 3 or 4 is Table B, and 5 or 6 is Table C. The old table tiles and the top right kitchen became quick-time tiles. A few ingredient and market tiles slid one space so every side keeps its mix.
-* **Imitation Crab.** A new ingredient card that makes up 25% of the ingredient deck (17 of 67). It never stays in your hand. When you draw it or buy it from the market, it gets discarded, you pick an opponent, and you steal 1 random ingredient from them.
+* **Imitation Crab.** A new ingredient card that makes up 25% of the ingredient deck (17 of 67). You may discard it during your turn to steal an ingredient from another player.
+* **Glitch.** You may discard it during your turn to draw 2 ingredients.
+* **Discard piles.** Ingredients, quick-time cards, customers, and modifiers each have their own discard pile. The moment a deck runs out, its discard pile gets shuffled back in.
 
 ## The rulebook PDF
 
-`rulebook.html` lays out the team's rulebook text with pictures of the board, tiles, cards, and dice. Card counts, the kitchen number, and the table rolls come from `js/data.js`, so running the export keeps the PDF in sync.
-
-The wording is the team's. The only edits are for the rule changes above, plus one grammar fix.
-
-* Title is Culinary Chaos instead of "TCG Name."
-* Game Contents says 67 ingredient cards.
-* How to Start explains which die rolls go to Tables A, B, and C.
-* Kitchen Tile says 2 modifiers, explains the kitchen lock, and says modifiers aren't ingredients.
-* Customer Tile is labeled Tables A, B, C.
-* "if you rolled a 8" is now "if you rolled an 8."
-
-If the team writes its own version, export it as a PDF named `rulebook.pdf` and replace the file in this repo. The How to play button will open the new one.
+`rulebook.pdf` is the "final rulebook" tab of the team masterdoc, downloaded as a PDF with no changes. To update it, download that tab again (File, Download, PDF) and replace the file in this repo. The How to play button always opens whatever `rulebook.pdf` is here.
 
 ## Ingredients vs modifiers
 

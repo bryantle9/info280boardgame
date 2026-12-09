@@ -115,7 +115,7 @@ button { font-family: inherit; }
 .hand__group + .hand__group { margin-top: 6px; border-top: 1.5px dashed rgba(74, 44, 29, 0.25); padding-top: 6px; }
 .hand__label { font-family: var(--display); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.8; }
 .hand__label span { background: var(--ink); color: #fff; border-radius: 99px; padding: 0 7px; margin-left: 4px; font-size: 11px; }
-.hand__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; padding: 6px 2px; }
+.hand__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; padding: 12px 6px 6px; }
 .hand__cards--play { grid-template-columns: repeat(auto-fill, minmax(78px, 96px)); }
 .hand__empty { font-weight: 700; opacity: 0.6; font-size: 14px; padding: 10px 0; grid-column: 1 / -1; }
 .hand__tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
@@ -127,6 +127,11 @@ button { font-family: inherit; }
 .pick.sel { transform: translateY(-6px); }
 .pick.sel::after { content: ""; position: absolute; inset: -4px; border: 3.5px solid #3D6FD9; border-radius: 12px; box-shadow: 0 0 0 3px #fff; pointer-events: none; }
 .pick.dim { opacity: 0.35; cursor: not-allowed; }
+.pick.usable::before {
+  content: "Use"; position: absolute; top: -7px; left: -6px; z-index: 2;
+  background: #4CAF50; color: #fff; font-family: var(--display); font-weight: 700; font-size: 11px; text-transform: uppercase;
+  border: 2px solid var(--ink); border-radius: 99px; padding: 0 7px; box-shadow: 0 2px 0 var(--ink);
+}
 .pick .count { position: absolute; top: -6px; right: -6px; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 700; font-size: 12px; border-radius: 99px; padding: 1px 7px; border: 2px solid #fff; }
 
 /* players */

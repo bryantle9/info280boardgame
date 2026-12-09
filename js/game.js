@@ -50,42 +50,48 @@
     S.decks = {
       ingredient: shuffle(ing), ingredientDiscard: [],
       quick: shuffle(qt), quickDiscard: [],
-      customer: shuffle(G.customers.map((c) => mk("customer", { id: c.id }))), customerDiscard: []
+      customer: shuffle(G.customers.map((c) => mk("customer", { id: c.id }))), customerDiscard: [],
+      modifierDiscard: []
     };
     S.modifiers = {};
     G.attributes.forEach((a) => { S.modifiers[a.id + ":1"] = G.modifierCopies; S.modifiers[a.id + ":-1"] = G.modifierCopies; });
   }
-  const DECK_LABEL = { ingredient: "Ingredient", quick: "Quick-time", customer: "Customer" };
+  /* Every deck has its own discard pile. The moment a deck runs out,
+     its discard pile gets shuffled back in to refill it. */
+  const DECK_LABEL = { ingredient: "ingredient", quick: "quick-time", customer: "customer" };
+  function refillDeck(name) {
+    const disc = S.decks[name + "Discard"];
+    if (S.decks[name].length || !disc || !disc.length) return;
+    S.decks[name] = shuffle(disc.splice(0));
+    log(`The ${DECK_LABEL[name]} deck ran out, so its discard pile got shuffled back in.`);
+  }
   function draw(name) {
-    if (!S.decks[name].length) {
-      const disc = S.decks[name + "Discard"];
-      if (disc && disc.length) { S.decks[name] = shuffle(disc.splice(0)); log(`${DECK_LABEL[name]} deck was empty, so the discard pile got reshuffled.`); }
-      else return null;
-    }
-    return S.decks[name].pop();
+    refillDeck(name);
+    const c = S.decks[name].pop() || null;
+    refillDeck(name);
+    return c;
+  }
+  function refillModifiers(force) {
+    // modifiers work the same way: when the kitchen supply runs out, the modifier discard pile goes back in
+    const disc = S.decks.modifierDiscard || (S.decks.modifierDiscard = []);
+    if (!disc.length || (!force && supplyLeft() > 0)) return;
+    disc.splice(0).forEach((m) => { S.modifiers[m.attr + ":" + m.sign]++; });
+    log("The modifier supply ran out, so the modifier discard pile got shuffled back in.");
   }
   function discard(c) {
     if (!c) return;
     if (c.kind === "ingredient") S.decks.ingredientDiscard.push(c);
     else if (c.kind === "quick") S.decks.quickDiscard.push(c);
-    else if (c.kind === "modifier") S.modifiers[c.attr + ":" + c.sign]++;
+    else if (c.kind === "modifier") (S.decks.modifierDiscard || (S.decks.modifierDiscard = [])).push(c);
     else if (c.kind === "customer") S.decks.customerDiscard.push(c);
   }
   function takeFromHand(p, uid) { const i = p.hand.findIndex((c) => c.uid === uid); return i >= 0 ? p.hand.splice(i, 1)[0] : null; }
   function supplyLeft() { return Object.values(S.modifiers).reduce((a, b) => a + b, 0); }
 
-  /* setup draws follow the Glitch rule without prompts */
   function drawIngredientSync(p) {
-    const c = draw("ingredient"); if (!c) return;
-    if (R.ING[c.id].onDraw === "glitch") { discard(c); log(`${p.name} drew a Glitch during setup and drew 2 instead.`, p); drawIngredientSync(p); drawIngredientSync(p); return; }
-    if (R.ING[c.id].onDraw === "steal") { discard(c); log(`${p.name} drew an Imitation Crab during setup. Nobody has ingredients to steal yet, so it got replaced.`, p); drawIngredientSync(p); return; }
-    p.hand.push(c);
+    const c = draw("ingredient"); if (c) p.hand.push(c);
   }
-  function drawForMarket() {
-    let c = draw("ingredient");
-    while (c && R.ING[c.id].onDraw === "glitch") { discard(c); log("A Glitch flipped into the market, so it got discarded and replaced."); c = draw("ingredient"); }
-    return c || null;
-  }
+  function drawForMarket() { return draw("ingredient"); }
 
   function placeNextCustomer() {
     const roll = d6(), table = R.tableForRoll(roll);
@@ -212,43 +218,46 @@
   async function drawIngredient(p, n = 1) {
     for (let k = 0; k < n; k++) {
       const c = draw("ingredient");
-      if (!c) { log("The ingredient deck is empty."); return; }
-      if (R.ING[c.id].onDraw === "glitch") {
-        discard(c); log(`${p.name} drew a Glitch. It gets discarded and ${p.name} draws 2.`, p); render();
-        await drawIngredient(p, 2);
-        continue;
-      }
-      if (R.ING[c.id].onDraw === "steal") { await imitationSteal(p, c); continue; }
+      if (!c) { log("The ingredient deck and its discard pile are both empty."); return; }
       p.hand.push(c); log(`${p.name} drew ${nm(c)}.`, p); render();
       await robberCheck(p, c);
     }
   }
-  /* Imitation Crab: discard it, pick an opponent, steal 1 random ingredient from them */
-  async function imitationSteal(p, crab) {
-    discard(crab); render();
-    const targets = S.players.filter((x) => x !== p && x.hand.some(isIng));
-    if (!targets.length) {
-      log(`${p.name} got an Imitation Crab, but nobody has ingredients to steal.`, p);
-      await info("Imitation Crab", "Nobody has any ingredients to steal, so it just gets discarded.", `<div style="width:170px;margin:0 auto">${R.card(crab)}</div>`);
+  /* Cards you hold and may discard during your own turn: Glitch (draw 2) and Imitation Crab (steal 1) */
+  const usable = (c) => c && c.kind === "ingredient" && !!R.ING[c.id].action;
+  async function useCard(p, uid) {
+    const card = p.hand.find((c) => c.uid === uid);
+    if (!usable(card) || p !== P() || S.phase === "over") return;
+    const action = R.ING[card.id].action;
+    if (action === "draw2") {
+      discard(takeFromHand(p, uid));
+      log(`${p.name} discarded a Glitch to draw 2 ingredients.`, p); render();
+      await drawIngredient(p, 2);
       return;
     }
-    const id = await openModal({
-      title: `Imitation Crab for ${esc(p.name)}`,
-      text: "It gets discarded. Pick an opponent to steal 1 random ingredient from.",
-      html: `<div style="width:170px;margin:0 auto">${R.card(crab)}</div>`,
-      buttons: targets.map((x) => ({ label: `${x.name} (${x.hand.filter(isIng).length})`, value: x.id, kind: "red" }))
-    });
-    const victim = S.players.find((x) => x.id === id);
-    if (await silentBlocks(victim)) { log(`${victim.name} blocked the Imitation Crab with The Silent.`, victim); return; }
-    const ings = victim.hand.filter(isIng);
-    const c = ings[rand(ings.length)];
-    takeFromHand(victim, c.uid); p.hand.push(c);
-    log(`${p.name} used Imitation Crab and stole ${nm(c)} from ${victim.name}.`, p); render();
-    toast(`${p.name} stole ${nm(c)} from ${victim.name}.`);
+    if (action === "steal") {
+      const targets = S.players.filter((x) => x !== p && x.hand.some(isIng));
+      if (!targets.length) { toast("Nobody has any ingredients to steal yet."); return; }
+      const id = await openModal({
+        title: `Imitation Crab`,
+        text: `${esc(p.name)} discards this to steal an ingredient. Pick who to steal from. You get one of their ingredients at random.`,
+        html: `<div style="width:170px;margin:0 auto">${R.card(card)}</div>`,
+        buttons: [{ label: "Cancel", value: null, kind: "ghost" }, ...targets.map((x) => ({ label: `${x.name} (${x.hand.filter(isIng).length})`, value: x.id, kind: "red" }))]
+      });
+      if (!id) return;
+      discard(takeFromHand(p, uid)); render();
+      const victim = S.players.find((x) => x.id === id);
+      if (await silentBlocks(victim)) { log(`${victim.name} blocked ${p.name}'s Imitation Crab with The Silent.`, victim); return; }
+      const ings = victim.hand.filter(isIng);
+      const c = ings[rand(ings.length)];
+      takeFromHand(victim, c.uid); p.hand.push(c);
+      log(`${p.name} used Imitation Crab and stole ${nm(c)} from ${victim.name}.`, p); render();
+      toast(`${p.name} stole ${nm(c)} from ${victim.name}.`);
+    }
   }
   async function refillMarket(slot) {
     const vendor = S.players.find((p) => p.chef === "vendor");
-    if (vendor && S.decks.ingredient.some((c) => R.ING[c.id].onDraw !== "glitch")) {
+    if (vendor && S.decks.ingredient.length) {
       const how = await choose({
         title: `${esc(vendor.name)} is The Vendor`,
         text: "Search the ingredient deck and pick what refills the market?",
@@ -256,12 +265,12 @@
       });
       if (how === "pick") {
         const seen = new Map();
-        S.decks.ingredient.forEach((c) => { if (!seen.has(c.id) && R.ING[c.id].onDraw !== "glitch") seen.set(c.id, c); });
+        S.decks.ingredient.forEach((c) => { if (!seen.has(c.id)) seen.set(c.id, c); });
         const pick = await pickCards({ title: "Vendor: pick the market refill", text: "One of each ingredient still in the deck.", cards: [...seen.values()] });
         if (pick && pick.length) {
           const i = S.decks.ingredient.findIndex((c) => c.uid === pick[0]);
           S.market[slot] = S.decks.ingredient.splice(i, 1)[0];
-          shuffle(S.decks.ingredient);
+          shuffle(S.decks.ingredient); refillDeck("ingredient");
           log(`${vendor.name} put ${nm(S.market[slot])} into the market and reshuffled the deck.`, vendor);
           render(); return;
         }
@@ -278,8 +287,7 @@
     if (!pick || !pick.length) { log(`${p.name} took nothing from the market.`, p); return false; }
     const slot = S.market.findIndex((c) => c && c.uid === pick[0]);
     const c = S.market[slot]; S.market[slot] = null;
-    if (R.ING[c.id].onDraw === "steal") { log(`${p.name} bought ${nm(c)} from the market.`, p); await imitationSteal(p, c); }
-    else { p.hand.push(c); log(`${p.name} took ${nm(c)} from the market.`, p); }
+    p.hand.push(c); log(`${p.name} took ${nm(c)} from the market.`, p);
     render();
     await refillMarket(slot);
     return true;
@@ -306,7 +314,9 @@
   }
 
   async function tileKitchen(p) {
-    const take = Math.min(p.chef === "hoarder" ? G.kitchenTake + 1 : G.kitchenTake, supplyLeft());
+    const want = p.chef === "hoarder" ? G.kitchenTake + 1 : G.kitchenTake;
+    if (supplyLeft() < want) refillModifiers(true);   // the supply would run out mid-pick, so the discards go back in first
+    const take = Math.min(want, supplyLeft());
     if (!take) { log("The modifier supply is empty."); return; }
     // one column per attribute: name on top, +1 in the middle row, -1 on the bottom row
     const kbtn = (attr, sign) => `<button class="kbtn" data-k="${attr}:${sign}"><span class="pick">${R.modifierCard(attr, sign)}</span><span class="left" data-left></span></button>`;
@@ -373,6 +383,7 @@
       p.hand.push(c); names.push(nm(c));
     });
     log(`${p.name} took ${names.join(", ")} from the kitchen.`, p);
+    refillModifiers(false);
   }
 
   /* ---------- quick-time cards ---------- */
@@ -524,7 +535,7 @@
         const id = p.hand.find((c) => c.uid === pick[0]).id;
         const i = S.decks.ingredient.findIndex((c) => c.id === id);
         if (i < 0) { shuffle(S.decks.ingredient); return out(`No ${esc(R.ING[id].name)} left in the deck. Deck reshuffled.`); }
-        const c = S.decks.ingredient.splice(i, 1)[0]; p.hand.push(c); shuffle(S.decks.ingredient);
+        const c = S.decks.ingredient.splice(i, 1)[0]; p.hand.push(c); shuffle(S.decks.ingredient); refillDeck("ingredient");
         log(`${p.name} cultivated a copy of ${nm(c)}.`, p); render();
         out(`${esc(p.name)} got another ${esc(nm(c))}. Deck reshuffled.`);
       }
@@ -915,6 +926,9 @@
     slotCard("slot--quick", (S.decks.quick.length ? R.backCard("quick") : "") + cnt(S.decks.quick.length));
     slotCard("slot--quick-discard", topOf(S.decks.quickDiscard) + (S.decks.quickDiscard.length ? cnt(S.decks.quickDiscard.length) : ""));
     slotCard("slot--customer", (S.decks.customer.length ? R.backCard("customer") : "") + cnt(S.decks.customer.length));
+    slotCard("slot--customer-discard", topOf(S.decks.customerDiscard) + (S.decks.customerDiscard.length ? cnt(S.decks.customerDiscard.length) : ""));
+    const modDisc = S.decks.modifierDiscard || [];
+    slotCard("slot--modifier-discard", topOf(modDisc) + (modDisc.length ? cnt(modDisc.length) : ""));
     slotCard("slot--modifier", R.backCard("modifier") + cnt(supplyLeft()));
     slotCard("slot--active-customer", S.customer ? R.card(S.customer.card) : "");
     const banner = $(".spot__banner", wrap);
@@ -988,7 +1002,10 @@
     [...selected].forEach((u) => { if (!v.hand.some((c) => c.uid === u)) selected.delete(u); });
     const others = S.players.filter((x) => x !== v);
     const ings = v.hand.filter(isIng), mods = v.hand.filter((c) => c.kind === "modifier");
-    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}" data-uid="${c.uid}">${R.card(c)}</div>`;
+    const myTurn = v === P() && S.phase !== "over";
+    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}${myTurn && usable(c) ? " usable" : ""}" data-uid="${c.uid}">${R.card(c)}</div>`;
+    const selCards = [...selected].map((u) => v.hand.find((c) => c.uid === u)).filter(Boolean);
+    const useThis = myTurn && selCards.length === 1 && usable(selCards[0]) ? selCards[0] : null;
     const group = (label, count, inner) => `<div class="hand__group"><div class="hand__label">${label} <span>${count}</span></div>${inner}</div>`;
     el.innerHTML = `<h3><span>${esc(v.name)}'s hand</span><span class="hand__tabs">${S.players.map((x, i) => `<button class="tab${i === handView ? " on" : ""}" style="--c:${x.color}" data-view="${i}">${esc(x.name)}</button>`).join("")}</span></h3>
       ${tots ? `<div class="hand__totals">${tots}</div>` : ""}
@@ -998,6 +1015,7 @@
         ${v.play.length ? group("Play area", v.play.length, `<div class="hand__cards hand__cards--play">${v.play.map((c) => `<div class="playcard">${R.card(c)}</div>`).join("")}</div>`) : ""}
       </div>
       <div class="hand__tools">
+        ${useThis ? `<button class="btn btn--small btn--green" data-do="useSel">Use ${esc(nm(useThis))}</button>` : ""}
         <button class="btn btn--small btn--ghost" data-do="discardSel" ${selected.size ? "" : "disabled"}>Discard picked</button>
         <button class="btn btn--small btn--ghost" data-do="giveSel" ${selected.size && others.length ? "" : "disabled"}>Give picked to</button>
         <select data-give>${others.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
@@ -1061,6 +1079,7 @@
         info("The Food Critic peeks", top ? "This is the next customer to be placed." : "The customer deck is empty.", top ? `<div style="width:200px;margin:0 auto">${R.card(top)}</div>` : "");
         break;
       }
+      case "useSel": { const u = [...selected][0]; selected.clear(); act(() => useCard(v, u)); break; }
       case "discardSel": act(async () => { const names = []; [...selected].forEach((u) => { const c = takeFromHand(v, u); if (c) { names.push(nm(c)); discard(c); } }); selected.clear(); log(`${v.name} discarded ${names.join(", ")}.`, v); }); break;
       case "giveSel": act(async () => {
         const to = S.players.find((x) => x.id === $("[data-give]").value); const names = [];

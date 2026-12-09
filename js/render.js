@@ -248,9 +248,11 @@
           ${slot("Ingredients", "slot--deck slot--ingredient", print ? backCard("ingredient") : "")}
           ${slot("Discard", "slot--discard slot--ingredient-discard")}
           ${slot("Customers", "slot--deck slot--customer", print ? backCard("customer") : "")}
+          ${slot("Discard", "slot--discard slot--customer-discard")}
           ${slot("Quick-Time", "slot--deck slot--quick", print ? backCard("quick") : "")}
           ${slot("Discard", "slot--discard slot--quick-discard")}
           ${slot("Modifiers", "slot--deck slot--modifier", print ? backCard("modifier") : "")}
+          ${slot("Discard", "slot--discard slot--modifier-discard")}
         </div>
         <div class="center__spot">
           <div class="spot__banner"></div>
