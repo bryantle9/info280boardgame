@@ -53,9 +53,9 @@ def main():
             if (c.kind === "ingredient") { const i = R.ING[c.id]; const s = Object.entries(i.stats || {}).map(([k, v]) => `+${v} ${k}`).join(", ");
               return [s, i.text, i.supplemental ? "Supplemental. " + G.supplementalText : ""].filter(Boolean).join(" "); }
             if (c.kind === "modifier") return G.modifierText.replace("{value}", c.sign > 0 ? "+1" : "-1").replace("{attr}", R.ATTR[c.attr].name.toLowerCase());
-            if (c.kind === "quick") return R.QT[c.id].text;
+            if (c.kind === "quick") return (R.QT[c.id].localOnly ? "Local play only. " : "") + R.QT[c.id].text;
             if (c.kind === "customer") return `(${R.CUST[c.id].difficulty}) ` + R.CUST[c.id].text;
-            if (c.kind === "chef") return R.CHEF[c.id].text;
+            if (c.kind === "chef") return (R.CHEF[c.id].power ? "Passive: Power. " : "") + R.CHEF[c.id].text;
           };
           return R.catalog().map((c) => [R.cardName(c).replace("\\u2212", "-"), type[c.kind], desc(c), "TRUE", c.count]);
         }""")

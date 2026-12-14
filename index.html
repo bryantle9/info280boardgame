@@ -21,12 +21,13 @@
       </div>
       <button class="btn btn--ghost" id="btnUndo" title="Undo the last action">Undo</button>
       <a class="btn btn--ghost" href="rulebook.pdf" target="_blank" rel="noopener" title="Opens the rulebook PDF">How to play</a>
-      <a class="btn btn--ghost" href="print.html" target="_blank" rel="noopener">Print cards</a>
-      <button class="btn btn--ghost" id="btnNew">New game</button>
+      <a class="btn btn--ghost" href="catalogue.html" target="_blank" rel="noopener" title="Every card in the game, with search and filters">Card Catalogue</a>
+      <a class="btn btn--ghost" href="patchnotes.html" target="_blank" rel="noopener" title="What changed in each update">Patch Notes</a>
+      <button class="btn" id="btnMenu" title="Back to the main menu">Menu</button>
     </div>
   </header>
 
-  <main class="table" id="table">
+  <main class="table" id="game" hidden>
     <section class="board-wrap" id="boardWrap"></section>
     <aside class="side">
       <div class="panel turn" id="turnPanel"></div>
@@ -38,12 +39,19 @@
 
   <div class="preview" id="preview" aria-hidden="true"></div>
   <button class="btn btn--big peekback" id="peekBack" type="button" hidden>Back to pop-up</button>
+  <div class="setup menu" id="menu"></div>
   <div class="setup" id="setup" hidden></div>
+  <div class="setup" id="lobby" hidden></div>
+  <div class="setup" id="room" hidden></div>
+  <div class="notices" id="notices" aria-live="polite"></div>
   <div class="toast" id="toast" hidden></div>
 
+  <script src="js/vendor/mqtt.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/art.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/game.js"></script>
 </body>
 </html>

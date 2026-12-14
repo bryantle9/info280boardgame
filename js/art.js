@@ -424,7 +424,26 @@
       chefCoat("#F59B2B") + `<path d="M70 160 L64 204 M130 160 L136 204" stroke="#7A4A2B" stroke-width="9" stroke-linecap="round"/>` +
       head(SKIN[2], 100, 112, 50) + hair("#2E1E14", "short") + toque(0) +
       `<ellipse cx="68" cy="124" rx="16" ry="13" fill="${SKIN[2]}"/><ellipse cx="132" cy="124" rx="16" ry="13" fill="${SKIN[2]}"/>` +
-      face(100, 110, 1, { eyes: "happy", mouth: "stuffed" }))
+      face(100, 110, 1, { eyes: "happy", mouth: "stuffed" })),
+    sushichef: () => frame("#DDF3EE", burst("#C7EAE2", "#DDF3EE") +
+      chefCoat("#E2523B") + head(SKIN[0]) + hair("#1E1E28", "short") +
+      `<path d="M54 92 Q100 78 146 92 L146 104 Q100 90 54 104 Z" fill="#fff" ${st(4)}/>` +
+      `<circle cx="100" cy="90" r="7" fill="#E2523B" ${st(2.5)}/>` +
+      `<path d="M146 96 L166 86 L160 104 Z M146 100 L168 108 L152 112 Z" fill="#fff" ${st(3.5)}/>` +
+      face(100, 118, 1, { eyes: "closed", mouth: "smile" }) +
+      `<ellipse cx="156" cy="178" rx="28" ry="13" fill="#fff" ${st(4)}/>` +
+      `<path d="M128 172 Q156 150 186 170 Q160 162 128 172 Z" fill="#F59B6B" ${st(3.5)}/>` +
+      `<path d="M140 166 L150 160 M156 162 L166 158 M170 166 L178 162" stroke="#FFD2B8" stroke-width="2.5" stroke-linecap="round"/>` +
+      `<path d="M20 150 L74 124 M24 162 L78 132" stroke="#7A4A2B" stroke-width="5" stroke-linecap="round"/>`),
+    investor: () => frame("#E6F2E4", burst("#D1EACD", "#E6F2E4") +
+      `<rect x="134" y="40" width="58" height="48" rx="6" fill="#fff" ${st(4)}/>` +
+      `<path d="M142 78 L156 66 L166 72 L184 50" fill="none" stroke="#4CAF50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M176 48 L186 48 L186 58" fill="none" stroke="#4CAF50" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      shirt("#2F3E6B", true) + `<path d="M92 156 L100 152 L108 156 L104 166 L108 196 L100 204 L92 196 L96 166 Z" fill="#E2523B" ${st(3)}/>` +
+      head(SKIN[3]) + hair("#1E1E28", "slick") +
+      face(100, 112, 1, { mouth: "smirk", brows: "raised" }) +
+      `<circle cx="34" cy="178" r="12" fill="#FFD84A" ${st(3)}/><circle cx="34" cy="166" r="12" fill="#FFD84A" ${st(3)}/><circle cx="34" cy="154" r="12" fill="#FFD84A" ${st(3)}/>` +
+      `<text x="34" y="159" font-family="Fredoka, sans-serif" font-weight="700" font-size="13" text-anchor="middle" fill="#B9730A">$</text>`)
   };
 
   const CUST = {
@@ -490,7 +509,23 @@
       head(SKIN[1], 100, 104, 42) + hair("#2E1E14", "short") +
       `<rect x="62" y="78" width="76" height="11" rx="5" fill="#E2523B" ${st(3.5)}/>` +
       face(100, 106, 0.95, { eyes: "happy", mouth: "grin" }) +
-      `<rect x="14" y="92" width="16" height="36" rx="4" fill="#4A4A55" ${st(3.5)}/><rect x="30" y="106" width="30" height="8" fill="#9AA0AA" ${st(3)}/><rect x="60" y="92" width="16" height="36" rx="4" fill="#4A4A55" ${st(3.5)}/>`)
+      `<rect x="14" y="92" width="16" height="36" rx="4" fill="#4A4A55" ${st(3.5)}/><rect x="30" y="106" width="30" height="8" fill="#9AA0AA" ${st(3)}/><rect x="60" y="92" width="16" height="36" rx="4" fill="#4A4A55" ${st(3.5)}/>`),
+    fraud: () => frame("#EDE3F3", burst("#DECDEA", "#EDE3F3") +
+      `<path d="M30 204 C34 168 62 150 100 150 C138 150 166 168 170 204 Z" fill="#C9A26B" ${st()}/>` +
+      `<path d="M70 150 L100 186 L130 150 L120 204 L80 204 Z" fill="#B08650" ${st(4)}/><path d="M86 160 L100 176 L114 160" fill="#fff" ${st(3)}/>` +
+      head(SKIN[4]) +
+      `<path d="M44 82 Q100 62 156 82 L150 92 Q100 78 50 92 Z" fill="#3B2F2A" ${st(4)}/><path d="M64 82 Q64 46 100 44 Q136 46 136 82 Z" fill="#4A3B33" ${st()}/><path d="M66 74 Q100 66 134 74" fill="none" stroke="#E2523B" stroke-width="6"/>` +
+      `<path d="M66 106 H96 Q96 124 81 124 Q66 124 66 106 Z M104 106 H134 Q134 124 119 124 Q104 124 104 106 Z" fill="#1E1E28" ${st(3.5)}/><path d="M96 110 H104" ${st(3.5)}/>` +
+      `<path d="M78 136 Q90 128 100 136 Q110 128 122 136 Q114 146 100 141 Q86 146 78 136 Z" fill="#1E1E28"/>` +
+      `<g transform="rotate(-28 160 168)"><rect x="132" y="158" width="58" height="22" rx="11" fill="#FFF6F0" ${st(3.5)}/><path d="M144 160 H178 A10 10 0 0 1 188 168 H134 A10 10 0 0 1 144 160 Z" fill="#E8735C"/><rect x="132" y="158" width="58" height="22" rx="11" fill="none" ${st(3.5)}/></g>`),
+    flavorexplorer: () => frame("#FFF0D6", burst("#FCE0AE", "#FFF0D6") +
+      shirt("#8C9A6B", true) + `<path d="M70 156 L86 204 M130 156 L114 204" stroke="#7A4A2B" stroke-width="7" stroke-linecap="round"/>` +
+      head(SKIN[2]) + hair("#2E1E14", "short") +
+      `<path d="M50 88 Q52 50 100 48 Q148 50 150 88 Z" fill="#E8D3A0" ${st()}/><path d="M36 92 Q100 74 164 92 Q164 100 150 100 Q100 88 50 100 Q36 100 36 92 Z" fill="#D9BF84" ${st(4)}/><path d="M56 80 Q100 70 144 80" fill="none" stroke="#7A4A2B" stroke-width="5"/>` +
+      face(100, 116, 1, { eyes: "star", mouth: "open" }) +
+      `<circle cx="158" cy="160" r="20" fill="#DCEBFA" fill-opacity="0.7" stroke="${O}" stroke-width="5"/><path d="M144 176 L126 196" stroke="${O}" stroke-width="10" stroke-linecap="round"/><path d="M144 176 L126 196" stroke="#C98E3E" stroke-width="5" stroke-linecap="round"/>` +
+      `<circle cx="152" cy="156" r="5" fill="#E2523B"/><circle cx="163" cy="164" r="4" fill="#4F9BE0"/><circle cx="160" cy="150" r="3.5" fill="#E9B923"/>` +
+      sparkle(34, 70, 0.9) + sparkle(40, 150, 0.7, "#EE7FAA"))
   };
 
   /* ---------- quick-time icons (drawn for a dark card) ---------- */
@@ -565,7 +600,38 @@
       `<path d="M104 100 L170 176" stroke="${O}" stroke-width="18" stroke-linecap="round"/><path d="M104 100 L170 176" stroke="#DCE3EA" stroke-width="10" stroke-linecap="round"/>` +
       `<path d="M74 68 q6 -6 12 0" fill="none" stroke="#FFD84A" stroke-width="4" stroke-linecap="round"/>` +
       `<path d="M60 22 q-6 -8 0 -16 M78 24 q-6 -8 0 -16 M96 30 q-6 -8 0 -16" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round"/>` +
-      sparkle(150, 60, 1.2) + sparkle(40, 150, 0.9, "#fff") + sparkle(172, 110, 0.7))
+      sparkle(150, 60, 1.2) + sparkle(40, 150, 0.9, "#fff") + sparkle(172, 110, 0.7)),
+    shadowboxing: () => svg(
+      `<path d="M14 120 q20 -4 34 4 M10 100 q22 -2 36 8" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round" opacity="0.7"/>` +
+      `<path d="M150 120 q20 -4 36 4 M154 100 q22 -2 36 8" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-linecap="round" opacity="0.7"/>` +
+      `<path d="M40 82 Q40 52 72 52 L88 52 Q108 52 108 74 L108 112 Q108 134 86 134 L66 134 Q40 134 40 108 Z" fill="#E2523B" ${st()}/>` +
+      `<path d="M50 132 L50 156 L92 156 L92 132" fill="#fff" ${st(4)}/><path d="M60 64 Q76 58 92 66" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>` +
+      `<path d="M160 82 Q160 52 128 52 L112 52 Q92 52 92 74 L92 112 Q92 134 114 134 L134 134 Q160 134 160 108 Z" fill="#3D6FD9" ${st()}/>` +
+      `<path d="M150 132 L150 156 L108 156 L108 132" fill="#fff" ${st(4)}/><path d="M108 66 Q124 58 140 64" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.7"/>` +
+      `<path d="${starPath(100, 40, 22, 10, 8)}" fill="#FFD84A" ${st(3)}/>`),
+    heartdie: () => svg(
+      `<rect x="38" y="38" width="124" height="124" rx="26" fill="#FFF7E8" ${st(6)} transform="rotate(-8 100 100)"/>` +
+      `<g transform="rotate(-8 100 100)">` +
+      [[66, 66], [134, 66], [66, 134], [134, 134]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="${O}"/>`).join("") +
+      `<path d="M100 122 C70 104 78 76 100 90 C122 76 130 104 100 122 Z" fill="#E2523B" ${st(4)}/></g>` +
+      sparkle(170, 34, 1) + sparkle(30, 168, 0.8, "#fff")),
+    coinflip: () => svg(
+      `<path d="M40 150 Q60 40 150 60" fill="none" stroke="#FFF1D6" stroke-width="4" stroke-dasharray="4 10" stroke-linecap="round"/>` +
+      `<ellipse cx="128" cy="86" rx="50" ry="50" fill="#FFD84A" ${st(6)}/><ellipse cx="128" cy="86" rx="36" ry="36" fill="none" stroke="#E9B923" stroke-width="5"/>` +
+      `<circle cx="116" cy="80" r="9" fill="#fff" ${st(3)}/><circle cx="140" cy="80" r="9" fill="#fff" ${st(3)}/><circle cx="128" cy="72" r="11" fill="#fff" ${st(3)}/><rect x="114" y="82" width="28" height="16" rx="3" fill="#fff" ${st(3)}/>` +
+      `<ellipse cx="54" cy="160" rx="30" ry="9" fill="#E9B923" ${st(4)}/><rect x="24" y="146" width="60" height="14" fill="#E9B923"/><ellipse cx="54" cy="146" rx="30" ry="9" fill="#FFD84A" ${st(4)}/><path d="M24 146 V160 M84 146 V160" ${st(4)}/>`),
+    kitchensweep: () => svg(
+      `<path d="M150 20 L86 132" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M150 20 L86 132" stroke="#C98E3E" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M74 124 L104 140 L88 182 Q60 184 44 168 Z" fill="#E8C77A" ${st(5)}/><path d="M60 150 L84 162 M54 160 L80 174" stroke="#C9A24E" stroke-width="3"/>` +
+      `<path d="M74 124 L104 140" stroke="#E2523B" stroke-width="7"/>` +
+      [[132, 140, -14, "#EE7FAA"], [160, 118, 12, "#4F9BE0"], [154, 166, 24, "#4F9550"]].map(([x, y, r, c]) => `<g transform="rotate(${r} ${x} ${y})"><rect x="${x - 13}" y="${y - 18}" width="26" height="36" rx="5" fill="#FFF7E8" ${st(3.5)}/><text x="${x}" y="${y + 7}" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" text-anchor="middle" fill="${c}">+1</text></g>`).join("") +
+      `<circle cx="30" cy="186" r="4" fill="#FFF1D6"/><circle cx="20" cy="172" r="3" fill="#FFF1D6"/><circle cx="114" cy="186" r="3" fill="#FFF1D6"/>`),
+    lifeline: () => svg(
+      `<circle cx="100" cy="100" r="64" fill="#fff" ${st(6)}/><circle cx="100" cy="100" r="30" fill="#3B2340" ${st(6)}/>` +
+      [0, 90, 180, 270].map((a) => `<path d="M${100 + 64 * Math.cos((a - 22) * Math.PI / 180)} ${100 + 64 * Math.sin((a - 22) * Math.PI / 180)} A64 64 0 0 1 ${100 + 64 * Math.cos((a + 22) * Math.PI / 180)} ${100 + 64 * Math.sin((a + 22) * Math.PI / 180)} L${100 + 30 * Math.cos((a + 22) * Math.PI / 180)} ${100 + 30 * Math.sin((a + 22) * Math.PI / 180)} A30 30 0 0 0 ${100 + 30 * Math.cos((a - 22) * Math.PI / 180)} ${100 + 30 * Math.sin((a - 22) * Math.PI / 180)} Z" fill="#E2523B"/>`).join("") +
+      `<circle cx="100" cy="100" r="64" fill="none" ${st(6)}/><circle cx="100" cy="100" r="30" fill="none" ${st(6)}/>` +
+      `<path d="M54 54 Q30 30 20 46 M146 146 Q170 170 182 154" fill="none" stroke="#E8C77A" stroke-width="6" stroke-linecap="round"/>` +
+      sparkle(168, 40, 1) + sparkle(36, 160, 0.8, "#fff"))
   };
 
   function buckArt() {

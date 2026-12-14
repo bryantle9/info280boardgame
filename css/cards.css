@@ -95,6 +95,7 @@
   display: inline-block; font-family: var(--display); font-weight: 700; font-size: 3.8cqw; text-transform: uppercase;
   background: var(--accent); color: #fff; border-radius: 99px; padding: 0.3cqw 2.4cqw; margin-right: 1.6cqw; vertical-align: 0.3cqw;
 }
+.card__text .label--power { background: #9466CF; }
 .card__foot { display: flex; justify-content: space-between; font-size: 3.2cqw; font-weight: 800; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.04em; }
 
 /* modifier */

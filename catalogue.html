@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Card Catalogue · Culinary Chaos</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="page">
+  <header class="topbar">
+    <a class="topbar__title" href="index.html"><span class="topbar__logo">Culinary Chaos</span><span class="topbar__sub">Card Catalogue</span></a>
+    <div class="topbar__actions">
+      <a class="btn btn--ghost" href="index.html">Play</a>
+      <a class="btn btn--ghost" href="rulebook.pdf" target="_blank" rel="noopener">How to play</a>
+      <a class="btn" href="catalogue.html" aria-current="page">Card Catalogue</a>
+      <a class="btn btn--ghost" href="patchnotes.html">Patch Notes</a>
+      <a class="btn btn--ghost" href="print.html" target="_blank" rel="noopener">Print cards</a>
+    </div>
+  </header>
+
+  <div class="pagewrap cat">
+    <nav class="sidebar" aria-label="Card types">
+      <div class="sidebar__title">Contents</div>
+      <div id="toc"></div>
+      <div class="sidebar__foot" id="totals"></div>
+    </nav>
+
+    <main class="cat__main">
+      <div class="cat__tools">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+          <input id="q" type="search" placeholder="Search cards by name or text" autocomplete="off"></label>
+        <div class="filters" id="filters"></div>
+        <div class="cat__status"><span id="shown"></span><button class="linkbtn" id="clear" type="button" hidden>Clear filters</button></div>
+      </div>
+      <div id="sections"></div>
+    </main>
+  </div>
+
+  <div class="preview" id="preview" aria-hidden="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/catalogue.js"></script>
+</body>
+</html>

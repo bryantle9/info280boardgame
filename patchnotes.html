@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Patch Notes · Culinary Chaos</title>
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="page">
+  <header class="topbar">
+    <a class="topbar__title" href="index.html"><span class="topbar__logo">Culinary Chaos</span><span class="topbar__sub">Patch Notes</span></a>
+    <div class="topbar__actions">
+      <a class="btn btn--ghost" href="index.html">Play</a>
+      <a class="btn btn--ghost" href="rulebook.pdf" target="_blank" rel="noopener">How to play</a>
+      <a class="btn btn--ghost" href="catalogue.html">Card Catalogue</a>
+      <a class="btn" href="patchnotes.html" aria-current="page">Patch Notes</a>
+    </div>
+  </header>
+
+  <div class="pagewrap pn">
+    <nav class="sidebar dates" aria-label="Updates">
+      <div class="sidebar__title">Updates</div>
+      <div id="dates"></div>
+    </nav>
+    <nav class="sidebar toc" aria-label="Sections">
+      <div class="sidebar__title">In this update</div>
+      <div id="toc"></div>
+    </nav>
+    <main class="pninfo" id="info"></main>
+  </div>
+
+  <div class="preview" id="preview" aria-hidden="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/patchnotes.js"></script>
+</body>
+</html>

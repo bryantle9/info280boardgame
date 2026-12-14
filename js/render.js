@@ -89,7 +89,7 @@
     const q = QT[id];
     return frame({
       kind: "quick", accent: "#F59B2B", badge: `<div class="badge-dot badge-dot--dark">${A.tile("quick")}</div>`,
-      name: q.name, type: "Quick-Time" + (q.keep ? " · Keep" : ""), art: A.quick(q.icon),
+      name: q.name, type: "Quick-Time" + (q.keep ? " · Keep" : "") + (q.localOnly ? " · Local only" : ""), art: A.quick(q.icon),
       body: (q.keep ? `<div class="keep">Keep in your play area</div>` : "") + `<div class="card__text${textSize(q.text)}">${esc(q.text)}</div>`,
       foot: "Quick-Time"
     });
@@ -99,8 +99,8 @@
     const c = CHEF[id];
     return frame({
       kind: "chef", accent: DECK.chef.color, badge: `<div class="badge-dot badge-dot--navy">${chefHat()}</div>`,
-      name: c.name, type: "Chef Lead · Passive", art: `<div class="portrait">${A.chef(id)}</div>`,
-      body: `<div class="card__text card__text--box${textSize(c.text)}"><span class="label">Passive</span>${esc(c.text)}</div>`,
+      name: c.name, type: "Chef Lead · " + (c.power ? "Passive: Power" : "Passive"), art: `<div class="portrait">${A.chef(id)}</div>`,
+      body: `<div class="card__text card__text--box${textSize(c.text)}"><span class="label${c.power ? " label--power" : ""}">${c.power ? "Passive: Power" : "Passive"}</span>${esc(c.text)}</div>`,
       foot: "Chef Lead"
     });
   }
@@ -118,6 +118,10 @@
     if (c.minIngredients) rows.push({ icon: plate, text: `At least <b>${c.minIngredients}</b> ${ingWord(c.minIngredients)}` });
     if (c.maxIngredients) rows.push({ icon: plate, text: `<b>${c.maxIngredients}</b> or less ${ingWord(c.maxIngredients)}` });
     if (c.exactIngredients) rows.push({ icon: plate, text: `Only <b>${c.exactIngredients}</b> ${ingWord(c.exactIngredients)}` });
+    if (c.anyOtherMin) rows.push({ icon: A.wild(), text: `At least <b>+${c.anyOtherMin.min}</b> of any attribute that isn't ${c.anyOtherMin.exclude.join(" or ")}` });
+    if (c.attrsAtLeast) rows.push({ icon: A.wild(), text: `At least <b>+${c.attrsAtLeast.min}</b> in <b>${c.attrsAtLeast.count}</b> different attributes` });
+    Object.entries(c.needIngredients || {}).forEach(([id, n]) => rows.push({ icon: `<span class="plate">${A.ingredient(id)}</span>`, text: `At least <b>${n}</b> ${esc(ING[id].name)}${n === 1 ? "" : "s"}` }));
+    if (c.otherIngredients) rows.push({ icon: plate, text: `<b>${c.otherIngredients.count}</b> other ingredients that aren't ${c.otherIngredients.exclude.join(", ").replace(/, ([^,]*)$/, ", or $1")}` });
     return rows;
   }
 
@@ -180,7 +184,7 @@
   function catalog() {
     const out = [];
     G.ingredients.forEach((i) => out.push({ kind: "ingredient", id: i.id, count: i.count }));
-    G.attributes.forEach((a) => [1, -1].forEach((s) => out.push({ kind: "modifier", id: `${s > 0 ? "plus" : "minus"}_${a.id}`, attr: a.id, sign: s, count: G.modifierCopies })));
+    G.attributes.forEach((a) => out.push({ kind: "modifier", id: `plus_${a.id}`, attr: a.id, sign: 1, count: G.modifierCopies }));
     G.quickTimes.forEach((q) => out.push({ kind: "quick", id: q.id, count: q.count }));
     G.customers.forEach((c) => out.push({ kind: "customer", id: c.id, count: 1 }));
     G.chefLeads.forEach((c) => out.push({ kind: "chef", id: c.id, count: 1 }));
@@ -246,13 +250,11 @@
       <div class="center__mid">
         <div class="center__decks">
           ${slot("Ingredients", "slot--deck slot--ingredient", print ? backCard("ingredient") : "")}
-          ${slot("Discard", "slot--discard slot--ingredient-discard")}
           ${slot("Customers", "slot--deck slot--customer", print ? backCard("customer") : "")}
           ${slot("Discard", "slot--discard slot--customer-discard")}
+          ${slot("Modifiers", "slot--deck slot--modifier", print ? backCard("modifier") : "")}
           ${slot("Quick-Time", "slot--deck slot--quick", print ? backCard("quick") : "")}
           ${slot("Discard", "slot--discard slot--quick-discard")}
-          ${slot("Modifiers", "slot--deck slot--modifier", print ? backCard("modifier") : "")}
-          ${slot("Discard", "slot--discard slot--modifier-discard")}
         </div>
         <div class="center__spot">
           <div class="spot__banner"></div>

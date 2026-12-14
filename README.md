@@ -4,48 +4,78 @@ INFO 280 group prototype by Joshua Ton, Shin Jingjang, Quang Nguyen, and Bryant 
 
 A cooking strategy board game. Move 2 chefs around the restaurant, grab ingredients, and cook dishes for customers. First chef to 10 victory bucks wins.
 
-Everything here follows the rulebook and card list.
+Play it at https://bryantle.net/info280boardgame/
 
 ## What's in here
 
 | Page | What it does |
 | --- | --- |
-| `index.html` | Digital board. Hot seat play for 2 to 4 people on one screen. |
+| `index.html` | The game. Opens on a menu with Local Play, Online Play, and the original INFO 280 version. |
+| `catalogue.html` | Card Catalogue. Every card with its design, text, traits, and copy count. Search and filter. |
+| `patchnotes.html` | Patch Notes. Every update, newest first, split into 7 sections. |
 | `print.html` | Print sheets for every card plus the board. Poker size or 3x5 index cards. |
-| `gallery.html` | Every card design on one page with copy counts. |
-| `rulebook.pdf` | The team's final rulebook, downloaded from the masterdoc as is. The board's How to play button opens it. |
+| `gallery.html` | Every card design on one page. The export script uses it. |
+| `original/` | A frozen copy of the game from Dec 8, before the post INFO 280 update. This is the version for grading. Don't edit it. |
+| `rulebook.pdf` | The team's final rulebook, downloaded from the masterdoc as is. How to play opens it. |
 | `assets/` | Ready made exports. Card PNGs, board PNG, print PDFs, and the card database CSV. |
 
-### Digital board
+## Local play
 
-The board runs the rulebook turn loop for you.
+Pass and play for 2 to 4 people on one screen.
 
 1. Before you roll, you can discard 3 ingredients to take 1 from the market. A Coupon drops that to 1.
 2. Roll both dice. Split the moves between your 2 chefs and use every one.
 3. Trigger the tiles you landed on in any order. Only chefs that moved trigger.
 4. Trade, then end your turn.
 
-It handles the rest automatically. The Robber steal prompt, the market refill (with the Vendor's pick), kitchen modifiers (3 for the Hoarder), the kitchen lock, and seating customers with a die roll. Each chef lead's passive works too.
+The board handles the rest. Robber and Lifeline prompts, market refills, the Vendor lock, kitchen modifiers and the kitchen lock, seating customers with a die roll, discards shuffling back into their deck, and every chef lead.
 
-Serving a customer opens a checker that adds up the dish and turns green when it meets every requirement. It also checks the supplemental rule and lets you pick what each Cracker counts as. "Serve anyway" is there for house rules during playtests.
+Serving a customer opens a checker that adds up the dish and turns green when it meets every requirement. It checks the supplemental rule and lets you pick what each Cracker counts as. "Serve anyway" is there for house rules during playtests.
 
-Quick-time minigames (Rock Paper Scissors, Narwhal, Categories, and so on) still happen at the table. The card pops up with buttons to record who won, and the board moves the cards for you.
+Quick-time minigames like Narwhal or Categories still happen at the table. The card pops up with buttons to record who won, and the board moves the cards for you.
 
-Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Click one, then click Use to play it.
+Other things worth knowing.
 
-Every pop-up has a View board button. It hides the pop-up so you can check the board, hands, or customers, and a Back to pop-up button brings it right back.
+* Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Click one, then click Use.
+* The Sous Chef's extra tile shows up on its own with a purple dashed outline marked +1. Take it or press Skip extra tile.
+* Powers show as Power ready or Power used next to each player. They come back when that player lands on a table.
+* Every pop-up names whose choice it is and has a View board button.
+* The turn timer sits in the top right. It resets every turn, turns orange in the last 30 seconds, and beeps when time's up. It never ends a turn on its own.
+* Undo steps back one action. The game saves in your browser, so refreshing won't lose it.
+* Hover a tile to read it. Hover any small card to see it big.
 
-Each hand shows ingredients, modifiers, and the play area (kept quick-time cards like Coupon or Robber) in separate rows.
+## Online play
 
-There's a turn timer in the top right. Pick the length on the setup screen (off, or 1 to 5 minutes per turn) and change or pause it anytime from the toolbar. It resets every turn, turns orange in the last 30 seconds, and beeps when time's up. It never ends a turn on its own.
+Everyone plays from their own device.
 
-The table with a customer glows, shows the customer's face, and gets an "Order up!" tag. The middle of the board shows the current customer big, with a "Seated at Table" banner.
+1. One person picks Online Play, then Create Room. They name the room and set a 4 digit PIN.
+2. Everyone else picks Online Play, finds the room in the list, and types the PIN.
+3. In the room, each player sets their name and chef lead. The host can kick players, set the turn timer, turn order, and who goes first.
+4. The host presses Start once 2 or more players join.
 
-Hover a board tile to see what it does. Undo steps back one action. The game saves in your browser, so refreshing won't lose it. Hover any small card to see it big.
+Only the current player can act. Everyone sees the same board, and each screen only shows that player's hand. Rock Paper Scissors and Shadow Boxing get played on screen with both players picking at the same time. Narwhal and Groundhog stay out of the deck in online games.
 
-### Print sheets
+How it works. The host's browser runs the whole game. Every device talks through a free public relay (MQTT over a secure WebSocket at broker.emqx.io, with HiveMQ and Mosquitto as backups), so there's no server to run.
 
-Open `print.html`, pick your options, and print at 100% scale with background graphics on.
+Some limits to know about.
+
+* The host has to keep their tab open. If the host leaves, the game ends for everyone.
+* If a player drops, they can rejoin from the room list with the PIN. While they're gone, the host can press "Decide for them" so the game keeps moving.
+* The relay is public. The PIN keeps strangers out of the room, but it travels over the relay in plain text, so don't use a PIN you use anywhere else.
+* Every device gets the full game state, including other hands. The screen only shows your own hand, but someone digging through the browser tools could peek. Fine for a class prototype.
+* Undo only works in local play.
+
+To test online play on one computer, run a local MQTT broker with WebSockets and add `?broker=ws://localhost:8888` to the page address on every tab.
+
+## Card Catalogue and Patch Notes
+
+Both pages read `js/data.js`, so they always match the game. The catalogue flags cards that are new or changed in the latest update.
+
+Patch notes live in `js/patchnotes.js`. Add a new object to the top of the `PATCHES` list for the next update. Each one has the same 7 sections. Website Updates, System Updates, Chef Leads, Ingredients, Quick-Times, Customers, and QoL & Bug Fixes.
+
+## Print sheets
+
+Open `print.html` (or Print cards in the Card Catalogue), pick your options, and print at 100% scale with background graphics on.
 
 * Card size. Poker 2.5 x 3.5 in (9 per page) or index card 3 x 5 in (4 per page).
 * Backs. Turn on back pages for 2 sided printing and flip on the long edge.
@@ -55,7 +85,7 @@ Prebuilt PDFs live in `assets/print/` if you just want to print.
 
 ## Changing cards
 
-All card text, numbers, copy counts, and the board layout live in one file, `js/data.js`. Change it and every page updates.
+All card text, numbers, copy counts, and the board layout live in one file, `js/data.js`. Change it and every page updates. The only exception is `original/`, which keeps its own copy on purpose.
 
 After editing, regenerate the PNGs and PDFs in `assets/` like this.
 
@@ -67,41 +97,41 @@ python tools/export.py
 
 ## Placeholders for the team to decide
 
-These aren't in the rulebook yet, so the current numbers are stand ins that match the deck sizes.
+* Copy counts for the 5 new quick-time cards. Shadow Boxing, Heart of the Die, Coin Flip, Kitchen Sweep, and Lifeline have 2 copies each for now. That makes the quick-time deck 35 cards in local play and 29 online.
+* The board tile mix. 32 tiles. 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start.
+* Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 2.
 
-* Copy counts for the ingredient and quick-time cards. The ingredient deck is 56 cards now (50 regular plus 6 Imitation Crabs).
-* The board tile mix. Right now it's 32 tiles. 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start.
-* Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 1.
+## The Dec 13 update and the rulebook
 
-## Rule changes since the rulebook
+The Patch Notes page lists every change. These are the ones `rulebook.pdf` doesn't cover yet.
 
-These came from the team after the first draft. `rulebook.pdf` already includes them.
+* Tart is gone, along with Green Apple and The Olive Gardener. There are 6 attributes now.
+* Discarded ingredients and modifiers shuffle back into their own deck. Only quick-time and customer cards use discard piles.
+* No more −1 modifiers. There are 6 copies of each +1 modifier, 36 total.
+* 10 chef leads instead of 4, and 3 of them have Passive Powers.
+* The new quick-time cards, the removed ones, and the reworked customers.
+* The kitchen lock and the 3 lettered tables from Dec 7.
+* The rulebook still counts 50 ingredient cards. The deck has 51 now.
 
-* **Kitchens.** A kitchen gives 2 modifiers (the Hoarder takes 3). After a player uses a kitchen, neither of their chefs can land on a kitchen again until one of them passes Start. The board only has 2 kitchens now, in the top left and bottom right corners.
-* **Tables.** There are 3 tables instead of 6. Table A sits in the middle of the top side, Table B on the right side, and Table C on the bottom side. A die roll seats each new customer. 1 or 2 is Table A, 3 or 4 is Table B, and 5 or 6 is Table C. The old table tiles and the top right kitchen became quick-time tiles. A few ingredient and market tiles slid one space so every side keeps its mix.
-* **Imitation Crab.** A new ingredient card with 6 copies in the ingredient deck (56 cards total). You may discard it during your turn to steal an ingredient from another player.
-* **Glitch.** You may discard it during your turn to draw 2 ingredients.
-* **Discard piles.** Ingredients, quick-time cards, customers, and modifiers each have their own discard pile. The moment a deck runs out, its discard pile gets shuffled back in.
+## Rules calls made while building
 
-## The rulebook PDF
+The team's text left a few things open. Here's how the board reads them, so the team can change any of them.
 
-`rulebook.pdf` is the "final rulebook" tab of the team masterdoc, downloaded as a PDF with no changes. To update it, download that tab again (File, Download, PDF) and replace the file in this repo. The How to play button always opens whatever `rulebook.pdf` is here.
-
-## Ingredients vs modifiers
-
-Ingredients and modifiers are separate card types. Modifiers add +1 or −1 to a dish's flavor, but they never count as ingredients. That means every "ingredients" requirement on a customer card (including The Bulker's 7) and Health Inspection's 7+ count only use ingredient cards. A dish needs at least 1 ingredient card. The rulebook still calls modifiers "supplemental ingredients," so that line should get updated.
-
-## Rules questions found while building
-
-* The scoring example (2 salt + 1 sugar) breaks the supplemental rule, since all 3 cards are supplemental.
-* A Glitch that flips into the market gets discarded and replaced. The rulebook only covers drawing one.
-* Small text fixes on the cards. The Unc and The Warhead said "victory points," and the Vendor said "brought" instead of "bought."
-* The Bulker now reads "at least 7 ingredients" instead of "at least 7 cards," so modifiers can't pad the count.
+* **Health Inspection.** "Half of their initial hand size" uses the hand they hold when the card gets drawn. A player with 9 ingredients keeps 4.
+* **Unicorn.** The card says "if the ingredient in the dish was a meteorite chunk," but the dish needs 3 ingredients now. The bonus pays out if any Meteorite Chunk is in the dish.
+* **The Silent.** Covers giving or discarding ingredients and modifiers on other players' turns. It doesn't block steals.
+* **The Investor and Lifeline.** Both cover discarding or losing an ingredient, including steals and Narwhal style gives. Neither stops Health Inspection.
+* **Passive Powers.** A power refreshes when one of that player's chefs triggers a table tile, empty or occupied.
+* **The Vendor's lock.** The locked slot is off limits for market tiles and market swaps alike.
+* **Categories.** If the player who drew the card loses, the next player in turn order picks the face down card.
+* **The Challenger.** If more than one attribute hits +10, the player picks which modifiers to take.
+* **Heart of the Die.** Each player picks a different number.
+* **The Unc.** The card said "victory points." It says victory bucks now like every other card.
 
 ## Put it online
 
-GitHub Pages deploys the `main` branch automatically. The board lives at https://bryantle.net/info280boardgame/ and updates a minute or two after each push.
+GitHub Pages deploys the `main` branch automatically. The game lives at https://bryantle.net/info280boardgame/ and updates a minute or two after each push.
 
 ## Credits
 
-All art is original SVG drawn for this project. Fonts are Fredoka and Nunito under the SIL Open Font License (see `fonts/`).
+All art is original SVG drawn for this project. Fonts are Fredoka and Nunito under the SIL Open Font License (see `fonts/`). Online play uses mqtt.js under the MIT License (see `js/vendor/LICENSE_mqtt.md`).
