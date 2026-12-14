@@ -18,7 +18,7 @@
   let ME = null;             // my player id in online play
   const online = () => MODE !== "local";
   let S = null;
-  let undoStack = [], busy = false, handView = null, selected = new Set(), boardBuilt = false, rollingAnim = false, winnerShownHere = false;
+  let undoStack = [], busy = false, handView = null, selected = new Set(), boardBuilt = false, rollingAnim = false, winnerShownHere = false, chefUse = null;
 
   /* ================= helpers ================= */
   const rand = (n) => Math.floor(Math.random() * n);
@@ -35,7 +35,7 @@
   const hasPower = (p) => !!chefOf(p).power;
   const plural = (n, a, b) => (n === 1 ? a : b || a + "s");
   function mk(kind, props) { return Object.assign({ uid: ++S.uid, kind }, props); }
-  function log(msg, p) { S.log.push({ msg, pid: p ? p.id : null }); if (S.log.length > 250) S.log.shift(); }
+  function log(msg, p) { S.logN = (S.logN || 0) + 1; S.log.push({ msg, pid: p ? p.id : null, n: S.logN }); if (S.log.length > 250) S.log.shift(); }
   function tileLabel(i) { const t = G.board[i], type = R.tileType(t); return type === "customer" ? `Table ${R.tableOf(t)}` : G.tileInfo[type].name; }
   function save() { if (MODE !== "local" || !S) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
   function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
@@ -835,7 +835,7 @@
     });
     S.turn = S.firstPlayer = cfg.first || 0;
     log(`All chefs start on the Start tile. ${P().name} goes first.`);
-    handView = online() ? null : S.turn; selected.clear(); undoStack = []; winnerShownHere = false;
+    handView = online() ? null : S.turn; selected.clear(); undoStack = []; winnerShownHere = false; chefUse = null;
     boardBuilt = false;
     save(); render();
   }
@@ -974,13 +974,57 @@
   };
   function hostCovers() { return MODE === "host" && S && P() && P().id !== ME && isOffline(P().id); }
   function myTurn() { return S && S.phase !== "over" && (!online() || P().id === ME || hostCovers()); }
+  // the timer and pending prompts don't count as a change worth undoing
+  const sameState = (a, b) => JSON.stringify(Object.assign({}, a, { timerLeft: 0, timeUp: false, timerPaused: false, waiting: [] })) ===
+    JSON.stringify(Object.assign({}, b, { timerLeft: 0, timeUp: false, timerPaused: false, waiting: [] }));
   async function act(fn) {
     if (busy || !S) { if (MODE === "host") return false; return; }
     busy = true;
-    if (MODE === "local") { undoStack.push(JSON.stringify(S)); if (undoStack.length > 80) undoStack.shift(); }
-    try { await fn(); } catch (err) { console.error(err); toast("Something went wrong. " + (MODE === "local" ? "Try Undo." : "")); }
+    const before = MODE !== "client" ? JSON.stringify(S) : null;
+    try { await fn(); } catch (err) { console.error(err); toast("Something went wrong. Try Undo."); }
+    if (before && S && !sameState(JSON.parse(before), S)) {
+      undoStack.push({ json: before, n: JSON.parse(before).logN || 0 });
+      if (undoStack.length > 80) undoStack.shift();
+    }
     busy = false; save(); render(); maybeWinner();
     return true;
+  }
+  function applyUndo() {
+    const keep = { len: S.timerLength, left: S.timerLeft, paused: S.timerPaused, up: S.timeUp, turn: S.turn };
+    S = JSON.parse(undoStack.pop().json); selected.clear(); chefUse = null;
+    S.timerLength = keep.len; S.timerPaused = keep.paused;
+    if (S.turn === keep.turn) { S.timerLeft = keep.left; S.timeUp = keep.up; } else { S.timerLeft = keep.len || 0; S.timeUp = false; }
+    if (!S.winner) winnerShownHere = false;
+    save(); render();
+  }
+  /* online undo: anyone can ask, every other player has to agree */
+  let undoVote = false;
+  async function requestUndo(pid) {
+    const asker = byId(pid); if (!asker) return;
+    if (busy || undoVote) return toastTo(asker, "Wait until the current action finishes.");
+    if (!undoStack.length) return toastTo(asker, "Nothing to undo.");
+    const lines = S.log.filter((l) => l.n > undoStack[undoStack.length - 1].n).map((l) => l.msg);
+    busy = true; undoVote = true; render();
+    notice("Undo requested", `${asker.name} wants to undo the last action. Everyone has to agree.`, null, asker);
+    const voters = S.players.filter((x) => x !== asker);
+    const list = lines.length ? `<ul class="undolist">${lines.slice(-6).map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : `<p class="modal__note">The last action didn't add anything to the log.</p>`;
+    let votes = [];
+    try {
+      votes = await Promise.all(voters.map((x) => ask(x.id, "choose", {
+        title: "Undo the last action?", text: `${esc(asker.name)} wants to take this back. It only goes through if everyone agrees.`, html: list,
+        buttons: [{ label: "Keep it", value: false, kind: "ghost" }, { label: "Undo it", value: true, kind: "green" }], waitLabel: "voting on an undo"
+      })));
+    } finally { busy = false; undoVote = false; }
+    const no = voters.filter((x, i) => votes[i] !== true);
+    if (no.length) {
+      log(`${no.map((x) => x.name).join(" and ")} said no to undoing, so nothing changed.`, no[0]);
+      notice("Undo declined", `${no.map((x) => x.name).join(" and ")} said no.`, null, no[0]);
+      save(); render(); return;
+    }
+    applyUndo();
+    log(`Everyone agreed, so ${asker.name} undid the last action.`, asker);
+    notice("Undone", `Everyone agreed to undo the last action.`, null, asker);
+    render(); flushSync();
   }
   function permitted(a, args, pid) {
     const spec = ACTIONS[a]; if (!spec || !S) return false;
@@ -1124,10 +1168,10 @@
   }
 
   function viewer() {
-    if (online()) return byId(ME);
-    if (handView == null || handView >= S.players.length) handView = S.turn;
+    if (handView == null || handView >= S.players.length) handView = online() ? Math.max(0, S.players.findIndex((x) => x.id === ME)) : S.turn;
     return S.players[handView];
   }
+  const ownsView = () => !online() || viewer().id === ME;
   function renderHand() {
     const v = viewer(), el = $("#handPanel"); if (!v) return;
     const t = {}; G.attributes.forEach((a) => (t[a.id] = 0));
@@ -1136,24 +1180,24 @@
     const tots = G.attributes.filter((a) => t[a.id]).map((a) => `<span class="tot">${A.attr(a.id)}${R.fmt(t[a.id])}</span>`).join("") + (wild ? `<span class="tot">${A.wild()}+${wild * 2} any</span>` : "");
     [...selected].forEach((u) => { if (!v.hand.some((c) => c.uid === u)) selected.delete(u); });
     const yourTurn = myTurn() && P() === v;
-    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}${yourTurn && usable(c) ? " usable" : ""}" data-uid="${c.uid}"${yourTurn && usable(c) ? ' title="Double click to use"' : ""}>${R.card(c)}</div>`;
+    const mine = ownsView();
+    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}${yourTurn && usable(c) ? " usable" : ""}${mine ? "" : " look"}" data-uid="${c.uid}"${yourTurn && usable(c) ? ' title="Click, then press Use"' : ""}>${R.card(c)}${yourTurn && usable(c) && selected.has(c.uid) ? `<button class="usebtn" type="button" data-use="${c.uid}">Use</button>` : ""}</div>`;
     const group = (label, count, inner) => `<div class="hand__group"><div class="hand__label">${label} <span>${count}</span></div>${inner}</div>`;
     const ings = ingsOf(v), mods = modsOf(v);
     const selCards = [...selected].map((u) => v.hand.find((c) => c.uid === u)).filter(Boolean);
-    const useThis = yourTurn && selCards.length === 1 && usable(selCards[0]) ? selCards[0] : null;
     const others = S.players.filter((x) => x !== v);
-    const tabs = online() ? "" : `<span class="hand__tabs">${S.players.map((x, i) => `<button class="tab${x === v ? " on" : ""}" style="--c:${x.color}" data-view="${i}">${esc(x.name)}</button>`).join("")}</span>`;
+    const tabs = `<span class="hand__tabs">${S.players.map((x, i) => `<button class="tab${x === v ? " on" : ""}" style="--c:${x.color}" data-view="${i}">${esc(x.name)}</button>`).join("")}</span>`;
     const sandbox = MODE === "local";
-    el.innerHTML = `<h3><span>${online() ? "Your hand" : `${esc(v.name)}'s hand`}</span>${tabs}</h3>
+    el.innerHTML = `<h3><span>${online() && v.id === ME ? "Your hand" : `${esc(v.name)}'s hand`}</span>${tabs}</h3>
       ${tots ? `<div class="hand__totals">${tots}</div>` : ""}
-      ${yourTurn && v.hand.some(usable) ? `<div class="hand__hint">Double click a card with a Use tag to play it.</div>` : ""}
+      ${yourTurn && v.hand.some(usable) ? `<div class="hand__hint">Click a card with a Use tag, then press Use.</div>` : ""}
+      ${mine ? "" : `<div class="hand__look">You're looking at ${esc(v.name)}'s hand. Only ${esc(v.name)} can play these.</div>`}
       <div class="hand__scroll">
         ${group("Ingredients", ings.length, `<div class="hand__cards">${ings.length ? sortHand(ings).map(pickHTML).join("") : `<div class="hand__empty">No ingredients yet. Land on ingredient tiles or the market.</div>`}</div>`)}
         ${group("Modifiers", mods.length, `<div class="hand__cards">${mods.length ? sortHand(mods).map(pickHTML).join("") : `<div class="hand__empty">No modifiers yet. Land on a kitchen.</div>`}</div>`)}
         ${v.play.length ? group("Play area", v.play.length, `<div class="hand__cards hand__cards--play">${v.play.map((c) => `<div class="playcard">${R.card(c)}</div>`).join("")}</div>`) : ""}
       </div>
-      <div class="hand__tools">
-        ${useThis ? `<button class="btn btn--small btn--green" data-ui="use">Use ${esc(nm(useThis))}</button>` : ""}
+      <div class="hand__tools"${mine ? "" : " hidden"}>
         <button class="btn btn--small btn--ghost" data-ui="discardSel" ${selected.size ? "" : "disabled"}>Discard picked</button>
         ${sandbox ? `<button class="btn btn--small btn--ghost" data-ui="giveSel" ${selected.size && others.length ? "" : "disabled"}>Give picked to</button>
         <select data-give>${others.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>
@@ -1163,6 +1207,10 @@
   }
   const offline = new Set();
   function isOffline(pid) { return offline.has(pid); }
+  function chefCanUse(p) {
+    if (p !== P() || !myTurn() || S.phase === "over") return false;
+    return (p.chef === "vendor" && p.power) || (p.chef === "investor" && !p.shield);
+  }
   function renderPlayers() {
     const el = $("#playersPanel");
     el.innerHTML = `<h3><span>Chefs</span><span style="opacity:.6">First to ${G.winBucks} wins</span></h3><div class="plist">${S.players.map((p, i) => {
@@ -1174,7 +1222,7 @@
       if (p.served.length) extra.push(`<span class="badge">Served ${p.served.length}</span>`);
       const canPeek = p.chef === "critic" && (!online() || p.id === ME);
       return `<div class="pl${i === S.turn ? " active" : ""}" style="--c:${p.color}">
-        <div class="pl__chef" data-p="${p.id}"${i === S.turn && (p.chef === "vendor" || p.chef === "investor") ? ' title="Double click on your turn to use"' : ""}>${R.chefCard(p.chef)}</div>
+        <div class="pl__chef${chefCanUse(p) ? " usable" : ""}" data-p="${p.id}"${chefCanUse(p) ? ' title="Click, then press Use"' : ""}>${R.chefCard(p.chef)}${chefCanUse(p) && chefUse === p.id ? `<button class="usebtn usebtn--chef" type="button" data-usechef="${p.id}">Use</button>` : ""}</div>
         <div><div class="pl__name"><span class="pl__dot"></span>${esc(p.name)}${online() && p.id === ME ? " (you)" : ""}</div>
           <div class="pl__meta">${esc(chefOf(p).name)} · ${ingsOf(p).length} ingr · ${modsOf(p).length} mod</div>
           ${extra.length ? `<div class="pl__badges">${extra.join("")}</div>` : ""}
@@ -1195,36 +1243,36 @@
     el.innerHTML = `<h3>Game log</h3><div class="log__list">${items}</div>`;
   }
 
-  /* side panel clicks. Two clicks on the same card within 400 ms count as a double click.
-     (The panel redraws between clicks, so the browser's own dblclick event isn't reliable here.) */
-  let lastClick = { key: null, t: 0 };
-  function isDouble(key) {
-    const now = Date.now(), hit = lastClick.key === key && now - lastClick.t < 400;
-    lastClick = hit ? { key: null, t: 0 } : { key, t: now };
-    return hit;
-  }
+  /* side panel clicks. Clicking a card with a special effect shows a Use button on it. */
   document.addEventListener("click", (e) => {
     if (!S || $("#game").hidden) return;
     const tab = e.target.closest("[data-view]");
     if (tab) { handView = +tab.dataset.view; selected.clear(); renderHand(); return; }
+    const ub = e.target.closest("[data-use]");
+    if (ub) {
+      const u = +ub.dataset.use; selected.delete(u); renderHand();
+      if (busy && MODE !== "client") toast("Finish the pop-up first.");
+      else request("use", { uid: u });
+      return;
+    }
+    const uc = e.target.closest("[data-usechef]");
+    if (uc) {
+      const p = byId(uc.dataset.usechef); chefUse = null; renderPlayers();
+      if (!p || !chefCanUse(p)) return;
+      if (busy && MODE !== "client") { toast("Finish the pop-up first."); return; }
+      request(p.chef === "vendor" ? "vendor" : "investor");
+      return;
+    }
     const pk = e.target.closest("#handPanel .pick");
     if (pk) {
+      if (!ownsView()) return;
       const u = +pk.dataset.uid;
-      if (isDouble("card" + u) && pk.classList.contains("usable")) {
-        selected.delete(u); renderHand();
-        if (busy && MODE !== "client") toast("Finish the pop-up first.");
-        else request("use", { uid: u });
-        return;
-      }
       selected.has(u) ? selected.delete(u) : selected.add(u); renderHand(); return;
     }
     const chefCard = e.target.closest("#playersPanel .pl__chef");
-    if (chefCard && isDouble("chef" + chefCard.dataset.p)) {
+    if (chefCard) {
       const p = byId(chefCard.dataset.p);
-      if (!p || p !== P() || !myTurn() || S.phase === "over") return;
-      if (busy && MODE !== "client") { toast("Finish the pop-up first."); return; }
-      if (p.chef === "vendor") { if (p.power) request("vendor"); else toast("The Vendor's power is used. It comes back when one of your chefs lands on a table."); }
-      else if (p.chef === "investor") { if (!p.shield) request("investor"); else toast("Your Investor shield is already up."); }
+      if (p && chefCanUse(p)) { chefUse = chefUse === p.id ? null : p.id; renderPlayers(); }
       return;
     }
     const ui = e.target.closest("[data-ui]");
@@ -1326,7 +1374,8 @@
   function show(name) {
     screens.forEach((s) => { const el = $("#" + s); if (el) el.hidden = s !== name; });
     document.body.dataset.screen = name;
-    $("#btnUndo").hidden = !(name === "game" && MODE === "local");
+    $("#btnUndo").hidden = name !== "game";
+    $("#btnUndo").title = online() ? "Ask everyone to undo the last action" : "Undo the last action";
     $("#tbTimer").hidden = name !== "game";
   }
 
@@ -1582,6 +1631,7 @@
         break;
       }
       case "hello": if (room.started && seat) flushSync(); break;
+      case "undo": if (room.started && seat) requestUndo(S.players[room.seats.indexOf(seat)].id); break;
     }
   }
   function startOnlineGame() {
@@ -1629,9 +1679,10 @@
       case "kicked": leaveOnline(); showLobby("The host removed you from the room."); break;
       case "closed": leaveOnline(); showLobby("The host closed the room."); break;
       case "toRoom": S = null; show("room"); drawRoom(); break;
-      case "start": ME = m.you; boardBuilt = false; winnerShownHere = false; show("game"); if (S) render(); break;
+      case "start": ME = m.you; handView = null; boardBuilt = false; winnerShownHere = false; show("game"); if (S) render(); break;
       case "state": {
         S = m.S; offline.clear(); (m.offline || []).forEach((x) => offline.add(x));
+        if (!S.winner) winnerShownHere = false;
         if (ME && document.body.dataset.screen !== "game") { boardBuilt = false; show("game"); }
         if (document.body.dataset.screen === "game") { render(); maybeWinner(); }
         break;
@@ -1716,13 +1767,11 @@
   $("#gameTitle").textContent = G.title;
   document.title = `${G.title} · Digital Board`;
   $("#btnUndo").onclick = () => {
-    if (MODE !== "local") return;
+    if (!S || document.body.dataset.screen !== "game") return;
+    if (MODE === "client") { NET.send({ t: "undo" }); toast("Asked everyone to undo the last action."); return; }
+    if (MODE === "host") { requestUndo(ME); return; }
     if (busy || !undoStack.length) return toast("Nothing to undo.");
-    const keep = { len: S.timerLength, left: S.timerLeft, paused: S.timerPaused, up: S.timeUp, turn: S.turn };
-    S = JSON.parse(undoStack.pop()); selected.clear();
-    S.timerLength = keep.len; S.timerPaused = keep.paused;
-    if (S.turn === keep.turn) { S.timerLeft = keep.left; S.timeUp = keep.up; } else { S.timerLeft = keep.len || 0; S.timeUp = false; }
-    save(); render(); toast("Undid the last action.");
+    applyUndo(); toast("Undid the last action.");
   };
   $("#btnMenu").onclick = async () => {
     if (online() && document.body.dataset.screen === "game") {

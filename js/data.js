@@ -10,7 +10,7 @@
 window.GAME = {
   title: "Culinary Chaos",
   subtitle: "A cooking strategy board game",
-  version: "Dec 13, 2026 balance patch",
+  version: "Dec 13, 2026 online undo update",
   winBucks: 10,
   startingIngredients: 0,          // the rulebook gives no starting hand. The Line Cook starts with 2.
   marketSlots: 3,

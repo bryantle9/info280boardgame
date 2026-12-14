@@ -487,4 +487,24 @@ body.peeking .modal { display: none; }
 }
 .tile.here.has-customer { z-index: 4; }
 .hand__hint { font-size: 12.5px; font-weight: 800; color: #25702F; background: #E3F4DF; border-radius: 9px; padding: 4px 9px; margin-bottom: 4px; }
-.pl__chef[title] { cursor: pointer; }
+
+
+/* Use button that pops up on a card with a special effect */
+.pick { position: relative; }
+.usebtn {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+  font-family: var(--display); font-weight: 700; font-size: 15px; text-transform: uppercase; letter-spacing: 0.04em;
+  background: #4CAF50; color: #fff; border: 2.5px solid var(--ink); border-radius: 12px; padding: 6px 14px; cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink), 0 0 0 4px rgba(255, 255, 255, 0.85); animation: usePop 0.16s ease-out;
+}
+.usebtn:hover { filter: brightness(1.06); }
+.usebtn:active { transform: translate(-50%, calc(-50% + 2px)); box-shadow: 0 1px 0 var(--ink), 0 0 0 4px rgba(255, 255, 255, 0.85); }
+.usebtn--chef { font-size: 11px; padding: 3px 7px; border-width: 2px; border-radius: 8px; }
+@keyframes usePop { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } }
+.pl__chef { position: relative; }
+.pl__chef.usable { cursor: pointer; }
+.pl__chef.usable::after { content: "Use"; position: absolute; top: -6px; left: -6px; background: #4CAF50; color: #fff; font-family: var(--display); font-weight: 700; font-size: 9px; text-transform: uppercase; border: 1.5px solid var(--ink); border-radius: 99px; padding: 0 5px; }
+.pick.look { cursor: default; }
+.pick.look:hover { transform: none; }
+.hand__look { font-size: 12.5px; font-weight: 800; background: #F3EAD8; border: 1.5px dashed rgba(74,44,29,0.35); border-radius: 9px; padding: 4px 9px; margin-bottom: 4px; }
+.undolist { margin: 0; padding: 8px 12px 8px 28px; background: #fff; border: 2px solid rgba(74,44,29,0.25); border-radius: 12px; font-weight: 700; font-size: 14px; line-height: 1.45; max-height: 200px; overflow: auto; }

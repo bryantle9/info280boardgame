@@ -23,6 +23,16 @@
 
   const PATCHES = [
     {
+      id: "dec-13-undo", date: "Dec 13, 2026", short: "Online undo", title: "Online Undo, Open Hands, and the New Rulebook",
+      summary: "Online games picked up two things local play already had. Everyone can look at every hand, and anyone can ask to undo as long as everyone agrees. Cards with a special effect now show a Use button instead of needing a double click, and How to play opens the rulebook the team updated tonight.",
+      system: [
+        { k: "new", name: "See other hands online", text: "Online players can look at any player's hand. Click a name tab at the top of the hand panel. You can only play cards from your own hand." },
+        { k: "new", name: "Undo online", text: "Press Undo to ask to take back the last action. Every other player gets a pop-up that lists what would be undone. It only goes through if everyone agrees. One no keeps it." },
+        { k: "changed", name: "Use button", was: "Double click a card with a special effect to use it.", now: "Click the card once and a Use button shows up in the middle of it. Press Use to play it. Your chef lead card works the same way for The Vendor's lock and The Investor's shield." },
+        { k: "changed", name: "Rulebook", text: "How to play opens the team's rulebook, updated Dec 13 at 8:00pm PST." }
+      ]
+    },
+    {
       id: "dec-13-balance", date: "Dec 13, 2026", short: "Balance patch", title: "Balance Patch",
       summary: "A smaller follow up to the post INFO 280 update. The Silent now guards your ingredients on any turn, the deck counts shifted to make the new quick-time cards show up more, and The Taco Trucker sat down. Cards with a special effect now play with a double click.",
       chefs: [

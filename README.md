@@ -16,7 +16,7 @@ Play it at https://bryantle.net/info280boardgame/
 | `print.html` | Print sheets for every card plus the board. Poker size or 3x5 index cards. |
 | `gallery.html` | Every card design on one page. The export script uses it. |
 | `original/` | A frozen copy of the game from Dec 8, before the post INFO 280 update. This is the version for grading. Don't edit it. |
-| `rulebook.pdf` | The team's final rulebook, downloaded from the masterdoc as is. How to play opens it. |
+| `rulebook.pdf` | The team's rulebook, updated Dec 13 at 8:00pm PST, as is. How to play opens it. |
 | `assets/` | Ready made exports. Card PNGs, board PNG, print PDFs, and the card database CSV. |
 
 ## Local play
@@ -36,7 +36,7 @@ Quick-time minigames like Narwhal or Categories still happen at the table. The c
 
 Other things worth knowing.
 
-* Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Double click one to play it. On your turn you can also double click your chef lead card to use The Vendor's lock or buy The Investor's shield.
+* Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Click one and a Use button shows up in the middle of the card. Press it to play the card. Your chef lead card works the same way on your turn for The Vendor's lock and The Investor's shield.
 * The Sous Chef's extra tile shows up on its own with a purple dashed outline marked +1. Take it or press Skip extra tile.
 * The tiles under the current player's chefs glow in that player's color.
 * Powers show as Power ready or Power used next to each player. They come back when that player lands on a table.
@@ -54,7 +54,9 @@ Everyone plays from their own device.
 3. In the room, each player sets their name and chef lead. The host can kick players, set the turn timer, turn order, and who goes first.
 4. The host presses Start once 2 or more players join.
 
-Only the current player can act. Everyone sees the same board, and each screen only shows that player's hand. Rock Paper Scissors and Shadow Boxing get played on screen with both players picking at the same time. Narwhal and Groundhog stay out of the deck in online games.
+Only the current player can act. Everyone sees the same board. Your hand shows first, and the name tabs on the hand panel let you look at anyone else's. You can only play from your own.
+
+Anyone can press Undo. Every other player gets a pop-up listing what would be undone, and the undo only goes through if everyone agrees. Rock Paper Scissors and Shadow Boxing get played on screen with both players picking at the same time. Narwhal and Groundhog stay out of the deck in online games.
 
 How it works. The host's browser runs the whole game. Every device talks through a free public relay (MQTT over a secure WebSocket at broker.emqx.io, with HiveMQ and Mosquitto as backups), so there's no server to run.
 
@@ -63,8 +65,6 @@ Some limits to know about.
 * The host has to keep their tab open. If the host leaves, the game ends for everyone.
 * If a player drops, they can rejoin from the room list with the PIN. While they're gone, the host can press "Decide for them" so the game keeps moving.
 * The relay is public. The PIN keeps strangers out of the room, but it travels over the relay in plain text, so don't use a PIN you use anywhere else.
-* Every device gets the full game state, including other hands. The screen only shows your own hand, but someone digging through the browser tools could peek. Fine for a class prototype.
-* Undo only works in local play.
 
 To test online play on one computer, run a local MQTT broker with WebSockets and add `?broker=ws://localhost:8888` to the page address on every tab.
 
@@ -102,18 +102,19 @@ python tools/export.py
 * The board tile mix. 32 tiles. 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start.
 * Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 2.
 
-## The Dec 13 update and the rulebook
+## The rulebook
 
-The Patch Notes page lists every change. These are the ones `rulebook.pdf` doesn't cover yet.
+`rulebook.pdf` is the team's rulebook updated Dec 13 at 8:00pm PST, as is. It covers the 3 lettered tables, the kitchen lock, and modifiers. A few spots still don't match the game, so the team may want to update them.
 
-* Tart is gone, along with Green Apple and The Olive Gardener. There are 6 attributes now.
-* Discarded ingredients and modifiers shuffle back into their own deck. Only quick-time and customer cards use discard piles.
-* No more −1 modifiers. There are 6 copies of each +1 modifier, 36 total.
-* 10 chef leads instead of 4, and 3 of them have Passive Powers.
-* The new quick-time cards, the removed ones, and the reworked customers.
-* The kitchen lock and the 3 lettered tables from Dec 7.
-* The rulebook still counts 50 ingredient cards. The deck has 53 now.
-* The Taco Trucker, the 12th customer, and the new copy counts from the balance patch.
+* It lists 8 chef lead cards. The game has 10.
+* It says modifiers give +1 or −1. The Dec 13 update removed −1 modifiers, so every modifier is +1.
+* It lists 4 chef avatars. Each player moves 2, so a 4 player game uses 8.
+* It doesn't mention that discarded ingredients and modifiers shuffle back into their deck, or that quick-time and customer cards use discard piles.
+* It doesn't cover Passive Powers. Those are explained on the chef lead cards.
+
+`original/` keeps the Dec 8 rulebook so the INFO 280 version stays as it was.
+
+To update the rulebook, download the new version as a PDF and replace `rulebook.pdf`. How to play always opens whatever file is there.
 
 ## Rules calls made while building
 
