@@ -36,8 +36,9 @@ Quick-time minigames like Narwhal or Categories still happen at the table. The c
 
 Other things worth knowing.
 
-* Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Click one, then click Use.
+* Glitch and Imitation Crab show a green "Use" tag in your hand on your turn. Double click one to play it. On your turn you can also double click your chef lead card to use The Vendor's lock or buy The Investor's shield.
 * The Sous Chef's extra tile shows up on its own with a purple dashed outline marked +1. Take it or press Skip extra tile.
+* The tiles under the current player's chefs glow in that player's color.
 * Powers show as Power ready or Power used next to each player. They come back when that player lands on a table.
 * Every pop-up names whose choice it is and has a View board button.
 * The turn timer sits in the top right. It resets every turn, turns orange in the last 30 seconds, and beeps when time's up. It never ends a turn on its own.
@@ -97,7 +98,7 @@ python tools/export.py
 
 ## Placeholders for the team to decide
 
-* Copy counts for the 5 new quick-time cards. Shadow Boxing, Heart of the Die, Coin Flip, Kitchen Sweep, and Lifeline have 2 copies each for now. That makes the quick-time deck 35 cards in local play and 29 online.
+* Copy counts for Heart of the Die and Lifeline. They have 2 copies each for now. With the balance patch counts, the quick-time deck is 47 cards in local play and 41 online.
 * The board tile mix. 32 tiles. 11 ingredient, 11 quick-time, 4 market, 3 tables, 2 kitchens, 1 start.
 * Starting hand size. The rulebook doesn't give one, so players start with 0 and the Line Cook starts with 2.
 
@@ -111,7 +112,8 @@ The Patch Notes page lists every change. These are the ones `rulebook.pdf` doesn
 * 10 chef leads instead of 4, and 3 of them have Passive Powers.
 * The new quick-time cards, the removed ones, and the reworked customers.
 * The kitchen lock and the 3 lettered tables from Dec 7.
-* The rulebook still counts 50 ingredient cards. The deck has 51 now.
+* The rulebook still counts 50 ingredient cards. The deck has 53 now.
+* The Taco Trucker, the 12th customer, and the new copy counts from the balance patch.
 
 ## Rules calls made while building
 
@@ -119,8 +121,9 @@ The team's text left a few things open. Here's how the board reads them, so the 
 
 * **Health Inspection.** "Half of their initial hand size" uses the hand they hold when the card gets drawn. A player with 9 ingredients keeps 4.
 * **Unicorn.** The card says "if the ingredient in the dish was a meteorite chunk," but the dish needs 3 ingredients now. The bonus pays out if any Meteorite Chunk is in the dish.
-* **The Silent.** Covers giving or discarding ingredients and modifiers on other players' turns. It doesn't block steals.
-* **The Investor and Lifeline.** Both cover discarding or losing an ingredient, including steals and Narwhal style gives. Neither stops Health Inspection.
+* **The Silent, The Investor, and Lifeline.** All three cover having to discard an ingredient or getting one stolen, on any turn. Narwhal and Groundhog count, since they make you discard an ingredient to give away. None of them stop Health Inspection, and none cover modifiers (so Kitchen Sweep always hits).
+* **Which one goes first.** If a player has more than one, the Investor shield gets used up first, then the board asks about Lifeline, then The Silent. The Silent asks before it fires so you can save it for something bigger. The Investor shield fires on its own since you paid for it.
+* **The Taco Trucker.** "All cards used in my dish should be ingredients" means no modifier cards in the dish. Glitch, Imitation Crab, Cracker, and Meteorite Chunk are ingredients, so they're fine.
 * **Passive Powers.** A power refreshes when one of that player's chefs triggers a table tile, empty or occupied.
 * **The Vendor's lock.** The locked slot is off limits for market tiles and market swaps alike.
 * **Categories.** If the player who drew the card loses, the next player in turn order picks the face down card.

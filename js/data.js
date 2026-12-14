@@ -10,7 +10,7 @@
 window.GAME = {
   title: "Culinary Chaos",
   subtitle: "A cooking strategy board game",
-  version: "Dec 13, 2026 update",
+  version: "Dec 13, 2026 balance patch",
   winBucks: 10,
   startingIngredients: 0,          // the rulebook gives no starting hand. The Line Cook starts with 2.
   marketSlots: 3,
@@ -34,10 +34,10 @@ window.GAME = {
     { id: "spice",  name: "Spice",  color: "#E2523B" }
   ],
 
-  /* 51 ingredient cards */
+  /* 53 ingredient cards */
   ingredients: [
-    { id: "salt",        name: "Salt",            count: 6, stats: { salty: 2 },  supplemental: true },
-    { id: "sugar",       name: "Sugar",           count: 6, stats: { sweet: 2 },  supplemental: true },
+    { id: "salt",        name: "Salt",            count: 7, stats: { salty: 2 },  supplemental: true },
+    { id: "sugar",       name: "Sugar",           count: 7, stats: { sweet: 2 },  supplemental: true },
     { id: "citricacid",  name: "Citric Acid",     count: 4, stats: { sour: 2 },   supplemental: true },
     { id: "lime",        name: "Lime",            count: 5, stats: { sour: 2 } },
     { id: "jalapeno",    name: "Jalapeño",        count: 5, stats: { spice: 2 } },
@@ -58,12 +58,12 @@ window.GAME = {
   modifierCopies: 6,
   modifierText: "Adds {value} {attr} to a dish. Modifiers are not ingredients.",
 
-  /* 35 quick-time cards in local play, 29 online (Narwhal and Groundhog are local only).
-     PLACEHOLDER: the 5 new cards have 2 copies each. */
+  /* 47 quick-time cards in local play, 41 online (Narwhal and Groundhog are local only).
+     PLACEHOLDER: Heart of the Die and Lifeline have 2 copies each. The team hasn't set them yet. */
   quickTimes: [
-    { id: "rps",        name: "Rock Paper Scissors", count: 3, icon: "rps",
+    { id: "rps",        name: "Rock Paper Scissors", count: 4, icon: "rps",
       text: "Pick another player. The first player to 2 games of RPS takes an ingredient from the loser at random." },
-    { id: "shadowboxing", name: "Shadow Boxing",     count: 2, icon: "shadowboxing",
+    { id: "shadowboxing", name: "Shadow Boxing",     count: 4, icon: "shadowboxing",
       text: "Pick another player. The first player to win a round of shadow boxing steals one ingredient from the loser. The person who drew this card moves first." },
     { id: "narwhal",    name: "Narwhal",             count: 3, icon: "narwhal", localOnly: true,
       text: "The last player to raise their hand out fully extended must discard an ingredient of their choice and give it to the player who drew this card." },
@@ -73,23 +73,23 @@ window.GAME = {
       text: "The player who drew this picks a category (e.g. car brands, elements on the periodic table). Go around the table until one player cannot name something in time. The loser must discard one of their ingredients, randomly selected by another player." },
     { id: "heartdie",   name: "Heart of the Die",    count: 2, icon: "heartdie",
       text: "All players choose a number from 1-6 in the same order as player order, with the player that drew this choosing first. Roll a die. Players who chose the number that matches the die draw an ingredient." },
-    { id: "coinflip",   name: "Coin Flip",           count: 2, icon: "coinflip",
+    { id: "coinflip",   name: "Coin Flip",           count: 4, icon: "coinflip",
       text: "Flip a coin. If heads, draw 1 ingredient. If tails, discard 1 ingredient." },
-    { id: "kitchensweep", name: "Kitchen Sweep",     count: 2, icon: "kitchensweep",
+    { id: "kitchensweep", name: "Kitchen Sweep",     count: 3, icon: "kitchensweep",
       text: "All players discard 1 modifier." },
     { id: "fire",       name: "Kitchen Fire",        count: 4, icon: "fire",
       text: "Roll a die. If you roll a 1 or 2, discard 1 ingredient." },
-    { id: "inspection", name: "Health Inspection",   count: 2, icon: "inspection",
+    { id: "inspection", name: "Health Inspection",   count: 4, icon: "inspection",
       text: "Anyone holding 7 or more ingredients discards down to half of their initial hand size (rounded down). This bypasses effects that prevent discarding." },
     { id: "cultivate",  name: "Cultivate",           count: 2, icon: "cultivate",
       text: "Choose an ingredient in your hand and grab a copy of it from the ingredient deck. Then, reshuffle the ingredient deck." },
-    { id: "coupon",     name: "Coupon",              count: 2, icon: "coupon", keep: true,
+    { id: "coupon",     name: "Coupon",              count: 4, icon: "coupon", keep: true,
       text: "Keep this card in your play area. On your next turn, you can discard this card to discard only 1 ingredient when acquiring an ingredient from the market." },
     { id: "robber",     name: "Robber",              count: 2, icon: "robber", keep: true,
       text: "Place this card in your play area. Whenever someone draws a new ingredient from the ingredient deck, you have the option to discard this and steal their recently drawn ingredient." },
     { id: "lifeline",   name: "Lifeline",            count: 2, icon: "lifeline", keep: true,
       text: "You may discard me at any time to prevent the next time an ingredient would be discarded or stolen from me." },
-    { id: "victorybuck",name: "Victory Buck",        count: 1, icon: "buck", keep: true, bucks: 1,
+    { id: "victorybuck",name: "Victory Buck",        count: 3, icon: "buck", keep: true, bucks: 1,
       text: "Place this card in your play area. +1 victory buck." }
   ],
 
@@ -98,17 +98,17 @@ window.GAME = {
   chefLeads: [
     { id: "gatherer",  name: "The Gatherer",  text: "Whenever I land on an ingredient tile, I have the option to discard one of my ingredients to draw 2 ingredients instead of 1." },
     { id: "vendor",    name: "The Vendor",    power: true, text: "During my turn, I may lock a market slot, preventing other players from purchasing the ingredient in that slot. The lock expires when I purchase an ingredient in the locked slot. Refresh this effect when I land on an empty or occupied table tile." },
-    { id: "silent",    name: "The Silent",    power: true, text: "Prevent the next time I must give or discard a card when it is not my turn. Refresh this effect when I land on an empty or occupied table tile." },
+    { id: "silent",    name: "The Silent",    power: true, text: "Prevent the next time I must discard an ingredient or get an ingredient stolen from me. Refresh this effect when I land on an empty or occupied table tile." },
     { id: "chaotic",   name: "The Chaotic",   text: "At the end of my turn, I may discard 1 ingredient to draw a quick-time card." },
     { id: "linecook",  name: "The Line Cook", text: "I start the game with 2 ingredient cards. I draw 2 ingredient cards whenever an opponent successfully serves a dish to a customer." },
     { id: "souschef",  name: "The Sous Chef", text: "Once per turn, move 1 extra tile." },
     { id: "critic",    name: "The Food Critic", text: "You can peek at the next customer before it's placed." },
     { id: "hoarder",   name: "The Hoarder",   text: "When landing on a kitchen tile, I take 4 modifiers instead of 2." },
     { id: "sushichef", name: "The Sushi Chef", power: true, text: "When I use an “Imitation Crab”, I can choose the card I steal from my opponent instead of it being random. Refresh this effect when I land on an empty or occupied table tile." },
-    { id: "investor",  name: "The Investor",  text: "During my turn, I may discard 2 ingredients to prevent the next time I have to discard an ingredient or get an ingredient stolen." }
+    { id: "investor",  name: "The Investor",  text: "During my turn, I may discard 2 ingredients to prevent the next time I have to discard an ingredient or get an ingredient stolen from me." }
   ],
 
-  /* 11 customer cards. Easy pays 3, Medium 4, Hard 5 unless the card says otherwise.
+  /* 12 customer cards. Easy pays 3, Medium 4, Hard 5 unless the card says otherwise.
      min = at least, max = no more than
      minIngredients / maxIngredients count ingredient cards only (never modifiers)
      anyAttrMin = at least this much of any one attribute
@@ -116,6 +116,7 @@ window.GAME = {
      attrsAtLeast = at least `min` in `count` different attributes
      needIngredients = specific ingredient cards the dish must include
      otherIngredients = ingredient cards whose flavor isn't one of the excluded attributes
+     noModifiers = every card in the dish has to be an ingredient
      effect = an extra reward handled by the board */
   customers: [
     { id: "dessertdiner", name: "Dessert Diner", difficulty: "E", reward: 3,
@@ -144,6 +145,9 @@ window.GAME = {
     { id: "warhead", name: "The Warhead", difficulty: "M", reward: 4,
       min: { sour: 6, sweet: 2, salty: 2 }, otherIngredients: { exclude: ["salty", "sweet", "sour"], count: 2 },
       text: "I want a dish with at least +6 sour, at least +2 sweet, at least +2 salty, and at least two other ingredients that aren't salty, sweet, or sour. Gain 4 victory bucks upon my completion." },
+    { id: "tacotrucker", name: "The Taco Trucker", difficulty: "M", reward: 4,
+      min: { salty: 4, spice: 4, sour: 2 }, noModifiers: true,
+      text: "I want at least +4 salty and at least +4 spicy, and +2 sour. All cards used in my dish should be ingredients, not modifiers. Grant 4 victory bucks upon my completion." },
     { id: "bulker", name: "The Bulker", difficulty: "H", reward: 5,
       minIngredients: 8,
       text: "I want a dish with at least 8 ingredients. Gain 5 victory bucks upon my completion." },

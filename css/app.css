@@ -477,3 +477,14 @@ body.peeking .modal { display: none; }
 #room .setup__opts select { font-family: var(--body); font-weight: 700; font-size: 14px; border: 2px solid var(--ink); border-radius: 10px; padding: 6px 8px; background: #fff; }
 @media (max-width: 760px) { .lobby__grid { grid-template-columns: 1fr; } .topbar { height: auto; flex-wrap: wrap; padding: 6px 10px; } .table { height: auto; } }
 [hidden] { display: none !important; }
+
+/* Dec 13 balance patch: tiles under the current player's chefs glow in that player's color */
+.tile.here { z-index: 3; animation: hereGlow 1.6s ease-in-out infinite; }
+.tile.here:not(.reach) { outline: 3px solid var(--turn-color, #FFD84A); outline-offset: -2px; }
+@keyframes hereGlow {
+  0%, 100% { filter: drop-shadow(0 0 3px var(--turn-color, #FFD84A)) drop-shadow(0 0 7px var(--turn-color, #FFD84A)); }
+  50% { filter: drop-shadow(0 0 5px var(--turn-color, #FFD84A)) drop-shadow(0 0 14px var(--turn-color, #FFD84A)); }
+}
+.tile.here.has-customer { z-index: 4; }
+.hand__hint { font-size: 12.5px; font-weight: 800; color: #25702F; background: #E3F4DF; border-radius: 9px; padding: 4px 9px; margin-bottom: 4px; }
+.pl__chef[title] { cursor: pointer; }

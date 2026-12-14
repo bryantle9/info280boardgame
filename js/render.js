@@ -121,6 +121,7 @@
     if (c.anyOtherMin) rows.push({ icon: A.wild(), text: `At least <b>+${c.anyOtherMin.min}</b> of any attribute that isn't ${c.anyOtherMin.exclude.join(" or ")}` });
     if (c.attrsAtLeast) rows.push({ icon: A.wild(), text: `At least <b>+${c.attrsAtLeast.min}</b> in <b>${c.attrsAtLeast.count}</b> different attributes` });
     Object.entries(c.needIngredients || {}).forEach(([id, n]) => rows.push({ icon: `<span class="plate">${A.ingredient(id)}</span>`, text: `At least <b>${n}</b> ${esc(ING[id].name)}${n === 1 ? "" : "s"}` }));
+    if (c.noModifiers) rows.push({ icon: `<span class="plate">${A.tile("kitchen")}</span>`, text: `No modifiers. <b>Ingredients only</b>`, neg: true });
     if (c.otherIngredients) rows.push({ icon: plate, text: `<b>${c.otherIngredients.count}</b> other ingredients that aren't ${c.otherIngredients.exclude.join(", ").replace(/, ([^,]*)$/, ", or $1")}` });
     return rows;
   }

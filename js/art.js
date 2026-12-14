@@ -518,6 +518,23 @@
       `<path d="M66 106 H96 Q96 124 81 124 Q66 124 66 106 Z M104 106 H134 Q134 124 119 124 Q104 124 104 106 Z" fill="#1E1E28" ${st(3.5)}/><path d="M96 110 H104" ${st(3.5)}/>` +
       `<path d="M78 136 Q90 128 100 136 Q110 128 122 136 Q114 146 100 141 Q86 146 78 136 Z" fill="#1E1E28"/>` +
       `<g transform="rotate(-28 160 168)"><rect x="132" y="158" width="58" height="22" rx="11" fill="#FFF6F0" ${st(3.5)}/><path d="M144 160 H178 A10 10 0 0 1 188 168 H134 A10 10 0 0 1 144 160 Z" fill="#E8735C"/><rect x="132" y="158" width="58" height="22" rx="11" fill="none" ${st(3.5)}/></g>`),
+    tacotrucker: () => frame("#FFE5CC", burst("#FBCDA2", "#FFE5CC") +
+      shirt("#4F9BE0", true) + `<path d="M66 162 L72 204 M134 162 L128 204" stroke="#2F6FA8" stroke-width="6" stroke-linecap="round"/>` +
+      head(SKIN[3]) + hair("#2E1E14", "sides") +
+      `<path d="M58 92 Q56 52 100 50 Q144 52 142 92 Z" fill="#fff" ${st()}/>` +
+      `<path d="M66 60 L134 86 M62 74 L120 94 M80 52 L142 76 M98 50 L140 64 M134 62 L66 88 M140 74 L84 94 M118 52 L60 76" stroke="#D9D2C7" stroke-width="2"/>` +
+      `<path d="M58 92 Q56 52 100 50 Q144 52 142 92 Z" fill="none" ${st()}/>` +
+      `<path d="M68 90 Q66 56 100 54 Q120 55 126 64 L128 90 Z" fill="#E2523B" ${st(4)}/>` +
+      `<path d="M84 66 Q98 58 112 66 L108 78 Q98 74 88 78 Z" fill="#FFD84A" ${st(3)}/>` +
+      `<path d="M54 92 Q100 80 146 92 Q148 100 138 100 Q100 90 62 100 Q50 100 54 92 Z" fill="#B83A2C" ${st(4)}/>` +
+      face(100, 116, 1, { eyes: "happy", mouth: "grin" }) +
+      `<path d="M74 126 Q87 116 100 124 Q113 116 126 126 Q120 136 100 130 Q80 136 74 126 Z" fill="#5C3A22" ${st(3)}/>` +
+      `<g transform="rotate(-12 160 160)">` +
+      `<path d="M130 160 q5 -12 11 -3 q5 -12 11 -3 q5 -12 11 -3 q5 -12 11 -3 q5 -10 10 0 Z" fill="#7CC242" ${st(3)}/>` +
+      `<circle cx="142" cy="152" r="5" fill="#E2523B" ${st(2)}/><circle cx="162" cy="150" r="5" fill="#E2523B" ${st(2)}/><circle cx="176" cy="154" r="4" fill="#F7D64A" ${st(2)}/>` +
+      `<path d="M130 160 A30 30 0 0 0 190 160 Z" fill="#F2C14E" ${st(4)}/><path d="M140 166 q4 4 8 0 M156 172 q4 4 8 0 M170 166 q4 4 8 0" fill="none" stroke="#D9A03B" stroke-width="2.5"/></g>` +
+      `<path d="M42 64 q4 -6 0 -12 M52 60 q4 -6 0 -12" fill="none" stroke="#E2523B" stroke-width="3" stroke-linecap="round"/>` +
+      sparkle(170, 56, 0.8, "#F59B2B")),
     flavorexplorer: () => frame("#FFF0D6", burst("#FCE0AE", "#FFF0D6") +
       shirt("#8C9A6B", true) + `<path d="M70 156 L86 204 M130 156 L114 204" stroke="#7A4A2B" stroke-width="7" stroke-linecap="round"/>` +
       head(SKIN[2]) + hair("#2E1E14", "short") +

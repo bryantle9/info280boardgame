@@ -149,7 +149,8 @@
   }
 
   /* ================= protections ================= */
-  // kind: discard | give | steal (ingredients) or modifier. Health Inspection skips this on purpose.
+  // kind: discard | give | steal (ingredients) or modifier. Nothing protects modifiers right now.
+  // Health Inspection skips this on purpose.
   async function protect(victim, kind, what) {
     const ingredientLoss = kind !== "modifier";
     if (ingredientLoss && victim.shield) {
@@ -167,12 +168,12 @@
         if (yes) { victim.play.splice(victim.play.indexOf(ll), 1); discard(ll); log(`${victim.name} used a Lifeline and stopped it.`, victim); notice("Lifeline!", `${victim.name} stopped it.`, ll, victim); return true; }
       }
     }
-    if (kind !== "steal" && victim.chef === "silent" && victim.power && victim !== P()) {
+    if (ingredientLoss && victim.chef === "silent" && victim.power) {
       const yes = await ask(victim.id, "choose", {
-        title: "Use The Silent's power?", text: `${esc(what)}. Skip it? Your power comes back when one of your chefs lands on a table.`,
+        title: "Use The Silent's power?", text: `${esc(what)}. Block it? Your power comes back when one of your chefs lands on a table.`,
         buttons: [{ label: "Not this time", value: false, kind: "ghost" }, { label: "Use the power", value: true, kind: "green" }], waitLabel: "deciding on The Silent"
       });
-      if (yes) { victim.power = false; log(`${victim.name} used The Silent's power and skipped it.`, victim); notice("The Silent", `${victim.name} skipped it.`, null, victim); return true; }
+      if (yes) { victim.power = false; log(`${victim.name} used The Silent's power and blocked it.`, victim); notice("The Silent", `${victim.name} blocked it.`, null, victim); return true; }
     }
     return false;
   }
@@ -432,7 +433,6 @@
   async function kitchenSweep(p, c) {
     for (const pl of turnOrderFrom(p)) {
       if (!modsOf(pl).length) continue;
-      if (await protect(pl, "modifier", "Kitchen Sweep makes you discard a modifier")) continue;
       const pick = await ask(pl.id, "pick", { title: "Kitchen Sweep", text: "Discard 1 modifier.", cards: modsOf(pl), waitLabel: "discarding a modifier" });
       const m = takeFromHand(pl, pick && pick.length ? pick[0] : modsOf(pl)[0].uid);
       discard(m); log(`${pl.name} swept away ${nm(m)}.`, pl);
@@ -507,6 +507,7 @@
       const have = dish.filter((c) => c.kind === "ingredient" && c.id === id).length;
       checks.push({ ok: have >= n, text: `At least ${n} ${R.ING[id].name}${n === 1 ? "" : "s"} (dish has ${have})` });
     });
+    if (cust.noModifiers) checks.push({ ok: modCount === 0, text: `No modifiers, ingredients only (dish has ${modCount} ${plural(modCount, "modifier")})` });
     if (cust.otherIngredients) {
       const ex = cust.otherIngredients.exclude;
       const have = dish.filter((c) => c.kind === "ingredient" && !effAttrs(c, wild).some((k) => ex.includes(k))).length;
@@ -1018,6 +1019,8 @@
     if (!boardBuilt) { wrap.innerHTML = R.boardHTML("play"); boardBuilt = true; }
     const canMove = myTurn() && S.phase === "move";
     const r = canMove ? reach() : {};
+    const chefTiles = new Set(S.phase === "over" ? [] : P().avatars);
+    wrap.style.setProperty("--turn-color", P().color);
     $$(".tile", wrap).forEach((t) => {
       const i = +t.dataset.i;
       t.classList.toggle("reach", r[i] != null);
@@ -1030,6 +1033,7 @@
       if (guest) { const want = here ? S.customer.card.id : ""; if (guest.dataset.who !== want) { guest.dataset.who = want; guest.innerHTML = here ? A.customer(want) : ""; } }
       t.classList.toggle("landed", S.phase === "resolve" && S.pending.some((x) => x.tile === i));
       t.classList.toggle("locked", isKitchen(i) && !!P().kitchenLocked);
+      t.classList.toggle("here", chefTiles.has(i));
       t.querySelector(".tile__tokens").innerHTML = "";
     });
     S.players.forEach((p, pi) => p.avatars.forEach((pos, ai) => {
@@ -1132,7 +1136,7 @@
     const tots = G.attributes.filter((a) => t[a.id]).map((a) => `<span class="tot">${A.attr(a.id)}${R.fmt(t[a.id])}</span>`).join("") + (wild ? `<span class="tot">${A.wild()}+${wild * 2} any</span>` : "");
     [...selected].forEach((u) => { if (!v.hand.some((c) => c.uid === u)) selected.delete(u); });
     const yourTurn = myTurn() && P() === v;
-    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}${yourTurn && usable(c) ? " usable" : ""}" data-uid="${c.uid}">${R.card(c)}</div>`;
+    const pickHTML = (c) => `<div class="pick${selected.has(c.uid) ? " sel" : ""}${yourTurn && usable(c) ? " usable" : ""}" data-uid="${c.uid}"${yourTurn && usable(c) ? ' title="Double click to use"' : ""}>${R.card(c)}</div>`;
     const group = (label, count, inner) => `<div class="hand__group"><div class="hand__label">${label} <span>${count}</span></div>${inner}</div>`;
     const ings = ingsOf(v), mods = modsOf(v);
     const selCards = [...selected].map((u) => v.hand.find((c) => c.uid === u)).filter(Boolean);
@@ -1142,6 +1146,7 @@
     const sandbox = MODE === "local";
     el.innerHTML = `<h3><span>${online() ? "Your hand" : `${esc(v.name)}'s hand`}</span>${tabs}</h3>
       ${tots ? `<div class="hand__totals">${tots}</div>` : ""}
+      ${yourTurn && v.hand.some(usable) ? `<div class="hand__hint">Double click a card with a Use tag to play it.</div>` : ""}
       <div class="hand__scroll">
         ${group("Ingredients", ings.length, `<div class="hand__cards">${ings.length ? sortHand(ings).map(pickHTML).join("") : `<div class="hand__empty">No ingredients yet. Land on ingredient tiles or the market.</div>`}</div>`)}
         ${group("Modifiers", mods.length, `<div class="hand__cards">${mods.length ? sortHand(mods).map(pickHTML).join("") : `<div class="hand__empty">No modifiers yet. Land on a kitchen.</div>`}</div>`)}
@@ -1169,7 +1174,7 @@
       if (p.served.length) extra.push(`<span class="badge">Served ${p.served.length}</span>`);
       const canPeek = p.chef === "critic" && (!online() || p.id === ME);
       return `<div class="pl${i === S.turn ? " active" : ""}" style="--c:${p.color}">
-        <div class="pl__chef">${R.chefCard(p.chef)}</div>
+        <div class="pl__chef" data-p="${p.id}"${i === S.turn && (p.chef === "vendor" || p.chef === "investor") ? ' title="Double click on your turn to use"' : ""}>${R.chefCard(p.chef)}</div>
         <div><div class="pl__name"><span class="pl__dot"></span>${esc(p.name)}${online() && p.id === ME ? " (you)" : ""}</div>
           <div class="pl__meta">${esc(chefOf(p).name)} · ${ingsOf(p).length} ingr · ${modsOf(p).length} mod</div>
           ${extra.length ? `<div class="pl__badges">${extra.join("")}</div>` : ""}
@@ -1190,13 +1195,38 @@
     el.innerHTML = `<h3>Game log</h3><div class="log__list">${items}</div>`;
   }
 
-  /* side panel clicks */
+  /* side panel clicks. Two clicks on the same card within 400 ms count as a double click.
+     (The panel redraws between clicks, so the browser's own dblclick event isn't reliable here.) */
+  let lastClick = { key: null, t: 0 };
+  function isDouble(key) {
+    const now = Date.now(), hit = lastClick.key === key && now - lastClick.t < 400;
+    lastClick = hit ? { key: null, t: 0 } : { key, t: now };
+    return hit;
+  }
   document.addEventListener("click", (e) => {
     if (!S || $("#game").hidden) return;
     const tab = e.target.closest("[data-view]");
     if (tab) { handView = +tab.dataset.view; selected.clear(); renderHand(); return; }
     const pk = e.target.closest("#handPanel .pick");
-    if (pk) { const u = +pk.dataset.uid; selected.has(u) ? selected.delete(u) : selected.add(u); renderHand(); return; }
+    if (pk) {
+      const u = +pk.dataset.uid;
+      if (isDouble("card" + u) && pk.classList.contains("usable")) {
+        selected.delete(u); renderHand();
+        if (busy && MODE !== "client") toast("Finish the pop-up first.");
+        else request("use", { uid: u });
+        return;
+      }
+      selected.has(u) ? selected.delete(u) : selected.add(u); renderHand(); return;
+    }
+    const chefCard = e.target.closest("#playersPanel .pl__chef");
+    if (chefCard && isDouble("chef" + chefCard.dataset.p)) {
+      const p = byId(chefCard.dataset.p);
+      if (!p || p !== P() || !myTurn() || S.phase === "over") return;
+      if (busy && MODE !== "client") { toast("Finish the pop-up first."); return; }
+      if (p.chef === "vendor") { if (p.power) request("vendor"); else toast("The Vendor's power is used. It comes back when one of your chefs lands on a table."); }
+      else if (p.chef === "investor") { if (!p.shield) request("investor"); else toast("Your Investor shield is already up."); }
+      return;
+    }
     const ui = e.target.closest("[data-ui]");
     if (ui && !ui.disabled) {
       const v = viewer();

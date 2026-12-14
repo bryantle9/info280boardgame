@@ -23,6 +23,36 @@
 
   const PATCHES = [
     {
+      id: "dec-13-balance", date: "Dec 13, 2026", short: "Balance patch", title: "Balance Patch",
+      summary: "A smaller follow up to the post INFO 280 update. The Silent now guards your ingredients on any turn, the deck counts shifted to make the new quick-time cards show up more, and The Taco Trucker sat down. Cards with a special effect now play with a double click.",
+      chefs: [
+        { k: "changed", name: "The Silent", power: true, was: "Prevent the next time I must give or discard a card when it is not my turn.", now: "Prevent the next time I must discard an ingredient or get an ingredient stolen from me. Works on any turn, and it blocks steals now. It no longer covers modifiers.", card: chef("silent") }
+      ],
+      ingredients: [
+        { k: "changed", name: "Salt", was: "6 copies", now: "7 copies", card: ing("salt") },
+        { k: "changed", name: "Sugar", was: "6 copies", now: "7 copies", card: ing("sugar") },
+        { k: "note", name: "Deck size", was: "51 cards", now: "53 cards" }
+      ],
+      quick: [
+        { k: "changed", name: "Rock Paper Scissors", was: "3 copies", now: "4 copies", card: qt("rps") },
+        { k: "changed", name: "Shadow Boxing", was: "2 copies", now: "4 copies", card: qt("shadowboxing") },
+        { k: "changed", name: "Coin Flip", was: "2 copies", now: "4 copies", card: qt("coinflip") },
+        { k: "changed", name: "Kitchen Sweep", was: "2 copies", now: "3 copies", card: qt("kitchensweep") },
+        { k: "changed", name: "Health Inspection", was: "2 copies", now: "4 copies", card: qt("inspection") },
+        { k: "changed", name: "Coupon", was: "2 copies", now: "4 copies", card: qt("coupon") },
+        { k: "changed", name: "Victory Buck", was: "1 copy", now: "3 copies", card: qt("victorybuck") },
+        { k: "note", name: "Deck size", was: "35 cards in local play, 29 online", now: "47 cards in local play, 41 online" }
+      ],
+      customers: [
+        { k: "new", name: "The Taco Trucker", text: "Medium. " + textOf(G.customers, "tacotrucker"), card: cust("tacotrucker") },
+        { k: "note", name: "Deck size", was: "11 customers", now: "12 customers" }
+      ],
+      qol: [
+        { k: "new", name: "Double click to use", text: "Double click a card with a special effect to use it. That covers Glitch and Imitation Crab in your hand. On your turn you can also double click your chef lead card to use The Vendor's lock or buy The Investor's shield." },
+        { k: "new", name: "Glowing chef tiles", text: "During a turn, the tiles under the current player's chefs glow in that player's color, so it's easy to spot where they stand." }
+      ]
+    },
+    {
       id: "dec-13", date: "Dec 13, 2026", short: "Post INFO 280 update", title: "Online Play and the Post INFO 280 Update",
       summary: "The biggest update yet. You can now play online from different devices, browse every card in the new Card Catalogue, and read these patch notes. Tart is gone, every customer got reworked, two chef leads and five quick-time cards joined the game, and three chef leads now have Passive Powers.",
       website: [
@@ -52,7 +82,7 @@
       chefs: [
         { k: "new", name: "Passive Powers", text: "Chef leads marked PASSIVE: POWER work once, then refresh when one of your chefs lands on any table tile, empty or occupied. The Vendor, The Silent, and The Sushi Chef have powers." },
         { k: "new", name: "The Sushi Chef", power: true, text: textOf(G.chefLeads, "sushichef"), card: chef("sushichef") },
-        { k: "new", name: "The Investor", text: textOf(G.chefLeads, "investor"), card: chef("investor") },
+        { k: "new", name: "The Investor", text: "During my turn, I may discard 2 ingredients to prevent the next time I have to discard an ingredient or get an ingredient stolen.", card: chef("investor") },
         { k: "changed", name: "The Silent", power: true, text: "Now a Passive Power.", was: "Refresh this effect when my turn starts again.", now: "Refresh this effect when I land on an empty or occupied table tile.", card: chef("silent") },
         { k: "changed", name: "The Chaotic", was: "At the end of my turn, draw a quick-time card regardless of the tile I landed on.", now: textOf(G.chefLeads, "chaotic"), card: chef("chaotic") },
         { k: "changed", name: "The Vendor", power: true, text: "Now a Passive Power.", was: "Whenever an ingredient is bought from the market, I may search through the ingredient deck and put an ingredient of my choice into the market.", now: textOf(G.chefLeads, "vendor"), card: chef("vendor") },

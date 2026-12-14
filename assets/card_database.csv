@@ -1,6 +1,6 @@
 Card name,Card type,Card description and effects,Implemented physically,Number of physical copies
-Salt,Ingredient,+2 salty Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,6
-Sugar,Ingredient,+2 sweet Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,6
+Salt,Ingredient,+2 salty Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,7
+Sugar,Ingredient,+2 sweet Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,7
 Citric Acid,Ingredient,+2 sour Supplemental. Another non-supplemental ingredient must be played with me to be a valid dish.,TRUE,4
 Lime,Ingredient,+2 sour,TRUE,5
 Jalapeño,Ingredient,+2 spice,TRUE,5
@@ -16,21 +16,21 @@ Imitation Crab,Ingredient,You may discard this during your turn to steal an ingr
 +1 Bitter,Modifier,Adds +1 bitter to a dish. Modifiers are not ingredients.,TRUE,6
 +1 Umami,Modifier,Adds +1 umami to a dish. Modifiers are not ingredients.,TRUE,6
 +1 Spice,Modifier,Adds +1 spice to a dish. Modifiers are not ingredients.,TRUE,6
-Rock Paper Scissors,Quick-Time,Pick another player. The first player to 2 games of RPS takes an ingredient from the loser at random.,TRUE,3
-Shadow Boxing,Quick-Time,Pick another player. The first player to win a round of shadow boxing steals one ingredient from the loser. The person who drew this card moves first.,TRUE,2
+Rock Paper Scissors,Quick-Time,Pick another player. The first player to 2 games of RPS takes an ingredient from the loser at random.,TRUE,4
+Shadow Boxing,Quick-Time,Pick another player. The first player to win a round of shadow boxing steals one ingredient from the loser. The person who drew this card moves first.,TRUE,4
 Narwhal,Quick-Time,Local play only. The last player to raise their hand out fully extended must discard an ingredient of their choice and give it to the player who drew this card.,TRUE,3
 Groundhog,Quick-Time,Local play only. The last player to put their hand on the ground (not the table) must discard an ingredient of their choice and give it to the player who drew this card.,TRUE,3
 Categories,Quick-Time,"The player who drew this picks a category (e.g. car brands, elements on the periodic table). Go around the table until one player cannot name something in time. The loser must discard one of their ingredients, randomly selected by another player.",TRUE,3
 Heart of the Die,Quick-Time,"All players choose a number from 1-6 in the same order as player order, with the player that drew this choosing first. Roll a die. Players who chose the number that matches the die draw an ingredient.",TRUE,2
-Coin Flip,Quick-Time,"Flip a coin. If heads, draw 1 ingredient. If tails, discard 1 ingredient.",TRUE,2
-Kitchen Sweep,Quick-Time,All players discard 1 modifier.,TRUE,2
+Coin Flip,Quick-Time,"Flip a coin. If heads, draw 1 ingredient. If tails, discard 1 ingredient.",TRUE,4
+Kitchen Sweep,Quick-Time,All players discard 1 modifier.,TRUE,3
 Kitchen Fire,Quick-Time,"Roll a die. If you roll a 1 or 2, discard 1 ingredient.",TRUE,4
-Health Inspection,Quick-Time,Anyone holding 7 or more ingredients discards down to half of their initial hand size (rounded down). This bypasses effects that prevent discarding.,TRUE,2
+Health Inspection,Quick-Time,Anyone holding 7 or more ingredients discards down to half of their initial hand size (rounded down). This bypasses effects that prevent discarding.,TRUE,4
 Cultivate,Quick-Time,"Choose an ingredient in your hand and grab a copy of it from the ingredient deck. Then, reshuffle the ingredient deck.",TRUE,2
-Coupon,Quick-Time,"Keep this card in your play area. On your next turn, you can discard this card to discard only 1 ingredient when acquiring an ingredient from the market.",TRUE,2
+Coupon,Quick-Time,"Keep this card in your play area. On your next turn, you can discard this card to discard only 1 ingredient when acquiring an ingredient from the market.",TRUE,4
 Robber,Quick-Time,"Place this card in your play area. Whenever someone draws a new ingredient from the ingredient deck, you have the option to discard this and steal their recently drawn ingredient.",TRUE,2
 Lifeline,Quick-Time,You may discard me at any time to prevent the next time an ingredient would be discarded or stolen from me.,TRUE,2
-Victory Buck,Quick-Time,Place this card in your play area. +1 victory buck.,TRUE,1
+Victory Buck,Quick-Time,Place this card in your play area. +1 victory buck.,TRUE,3
 Dessert Diner,Customer,(E) I want a dish with at least +5 sweet and contains at least 3 ingredients. Gain 3 victory bucks upon my completion.,TRUE,1
 The Sour Patch Kid,Customer,"(E) I want a dish with at least +3 sour, at least +3 sweet, and contains 2 or less ingredients. Gain 3 victory bucks upon my completion.",TRUE,1
 Unicorn,Customer,"(E) I want a dish with at least 3 ingredients. Gain 1 victory buck upon my completion. If the ingredient in the dish was a meteorite chunk, gain an additional 3 victory bucks.",TRUE,1
@@ -39,16 +39,17 @@ Seafood Boiler,Customer,"(M) I want a dish with at least +2 salty, +4 umami, +2 
 The Unc,Customer,(M) I want a dish with at least +7 bitter and contains at least 5 ingredients. Gain 4 victory bucks upon my completion.,TRUE,1
 The Fraud,Customer,"(M) I want a dish with at least 4 umami, and at least 3 of any attribute that isn’t umami. I also need at least 2 imitation crabs. Gain 4 victory bucks and steal a random ingredient from an opponent of your choice upon my completion.",TRUE,1
 The Warhead,Customer,"(M) I want a dish with at least +6 sour, at least +2 sweet, at least +2 salty, and at least two other ingredients that aren't salty, sweet, or sour. Gain 4 victory bucks upon my completion.",TRUE,1
+The Taco Trucker,Customer,"(M) I want at least +4 salty and at least +4 spicy, and +2 sour. All cards used in my dish should be ingredients, not modifiers. Grant 4 victory bucks upon my completion.",TRUE,1
 The Bulker,Customer,(H) I want a dish with at least 8 ingredients. Gain 5 victory bucks upon my completion.,TRUE,1
 The Challenger,Customer,(H) I want a dish with at least +10 of any attribute. Gain 5 victory bucks upon my completion and gain 2 +1 modifiers for the attribute used to reach the +10 threshold.,TRUE,1
 The Flavor Explorer,Customer,(H) I want a dish with at least 4 ingredients and at least +4 in 4 of any attribute. Gain 5 victory bucks and draw 1 new ingredient upon my completion.,TRUE,1
 The Gatherer,Chef Lead,"Whenever I land on an ingredient tile, I have the option to discard one of my ingredients to draw 2 ingredients instead of 1.",TRUE,1
 The Vendor,Chef Lead,"Passive: Power. During my turn, I may lock a market slot, preventing other players from purchasing the ingredient in that slot. The lock expires when I purchase an ingredient in the locked slot. Refresh this effect when I land on an empty or occupied table tile.",TRUE,1
-The Silent,Chef Lead,Passive: Power. Prevent the next time I must give or discard a card when it is not my turn. Refresh this effect when I land on an empty or occupied table tile.,TRUE,1
+The Silent,Chef Lead,Passive: Power. Prevent the next time I must discard an ingredient or get an ingredient stolen from me. Refresh this effect when I land on an empty or occupied table tile.,TRUE,1
 The Chaotic,Chef Lead,"At the end of my turn, I may discard 1 ingredient to draw a quick-time card.",TRUE,1
 The Line Cook,Chef Lead,I start the game with 2 ingredient cards. I draw 2 ingredient cards whenever an opponent successfully serves a dish to a customer.,TRUE,1
 The Sous Chef,Chef Lead,"Once per turn, move 1 extra tile.",TRUE,1
 The Food Critic,Chef Lead,You can peek at the next customer before it's placed.,TRUE,1
 The Hoarder,Chef Lead,"When landing on a kitchen tile, I take 4 modifiers instead of 2.",TRUE,1
 The Sushi Chef,Chef Lead,"Passive: Power. When I use an “Imitation Crab”, I can choose the card I steal from my opponent instead of it being random. Refresh this effect when I land on an empty or occupied table tile.",TRUE,1
-The Investor,Chef Lead,"During my turn, I may discard 2 ingredients to prevent the next time I have to discard an ingredient or get an ingredient stolen.",TRUE,1
+The Investor,Chef Lead,"During my turn, I may discard 2 ingredients to prevent the next time I have to discard an ingredient or get an ingredient stolen from me.",TRUE,1

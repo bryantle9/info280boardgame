@@ -10,8 +10,8 @@
   const sum = (a) => a.reduce((x, y) => x + y, 0);
 
   // what changed in the Dec 13 update, so the catalogue can flag it
-  const NEW = new Set(["chef:sushichef", "chef:investor", "quick:shadowboxing", "quick:heartdie", "quick:coinflip", "quick:kitchensweep", "quick:lifeline", "customer:fraud", "customer:flavorexplorer"]);
-  const CHANGED = new Set(["chef:vendor", "chef:silent", "chef:chaotic", "chef:linecook", "chef:hoarder", "ingredient:bittermelon", "quick:categories", "quick:inspection", "quick:narwhal", "quick:groundhog",
+  const NEW = new Set(["chef:sushichef", "chef:investor", "quick:shadowboxing", "quick:heartdie", "quick:coinflip", "quick:kitchensweep", "quick:lifeline", "customer:fraud", "customer:flavorexplorer", "customer:tacotrucker"]);
+  const CHANGED = new Set(["ingredient:salt", "ingredient:sugar", "quick:rps", "quick:coupon", "quick:victorybuck", "chef:vendor", "chef:silent", "chef:chaotic", "chef:linecook", "chef:hoarder", "ingredient:bittermelon", "quick:categories", "quick:inspection", "quick:narwhal", "quick:groundhog",
     "customer:dessertdiner", "customer:sourpatch", "customer:unicorn", "customer:deepfried", "customer:unc", "customer:warhead", "customer:bulker", "customer:challenger"]);
 
   const DECKS = {
@@ -79,6 +79,7 @@
   G.customers.forEach((c) => {
     const tags = [{ t: DIFF[c.difficulty], cls: "diff" + c.difficulty, f: "diff" + c.difficulty }, { t: `${c.reward} victory ${c.reward === 1 ? "buck" : "bucks"}`, f: "" }];
     if (c.effect || c.bonusIf) tags.push({ t: "Bonus reward", cls: "use", f: "bonus" });
+    if (c.noModifiers) tags.push({ t: "Ingredients only", f: "nomods" });
     entries.push({
       kind: "customer", id: c.id, name: c.name, text: c.text, card: { kind: "customer", id: c.id }, tags,
       copies: `1 of ${DECKS.customer} cards in the Customer deck.`, attrs: attrsOfCustomer(c)
